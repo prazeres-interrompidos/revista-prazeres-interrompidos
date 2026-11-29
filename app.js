@@ -68,7 +68,7 @@ function paginateContents(entries){
  const fits=row=>row.offsetTop+row.getBoundingClientRect().height<=640-parseFloat(getComputedStyle(inner).paddingBottom)-folio.getBoundingClientRect().height-8;
  try{openSheet(true);entries.forEach((entry,i)=>{let sheet=sheets[sheets.length-1],row=rowFor(entry);inner.insertBefore(row,folio);const next=entry.kind==='section'&&entries[i+1]?.kind==='item'?rowFor(entries[i+1]):null;if(next)inner.insertBefore(next,folio);const room=fits(next||row);next?.remove();if(!room&&sheet.length){sheets.push(sheet=[]);openSheet(false);row=rowFor(entry);inner.insertBefore(row,folio)}sheet.push(entry)});return balanceContentsEnd(sheets,candidate=>{openSheet(false);let row;for(const entry of candidate){row=rowFor(entry);inner.insertBefore(row,folio)}return !row||fits(row)})}finally{host.remove()}
 }
-function contentsEntry(entry){const section=entry.kind!=='item';return '<button class="index-item '+(section?'index-section':'index-subitem')+'" data-page="'+entry.start+'"><span>'+(section?'<strong>'+esc(entry.title)+'</strong>':esc(entry.title))+(entry.subtitle?'<small>'+esc(entry.subtitle)+'</small>':'')+'</span><span>'+(entry.start+1)+'</span></button>'}
+function contentsEntry(entry){const section=entry.kind!=='item',sectionStart=entry.kind==='section'?entry.start:entry.sectionStart,colorClass=Number.isInteger(sectionStart)&&RevistaEditionColor.eligible(edition)?' section-color-link-'+sectionStart:'';return '<button class="index-item '+(section?'index-section':'index-subitem')+colorClass+'" data-page="'+entry.start+'"><span>'+(section?'<strong>'+esc(entry.title)+'</strong>':esc(entry.title))+(entry.subtitle?'<small>'+esc(entry.subtitle)+'</small>':'')+'</span><span>'+(entry.start+1)+'</span></button>'}
 function episodePlayer(a,i,cls=''){return window.RevistaAudio?window.RevistaAudio.markup(a,i,cls):'<a class="listen" data-pdf-audio="true" href="'+esc(safeURL(a.audio))+'" target="_blank" rel="noopener">▶ Ouvir o episódio</a>'}
 function archiveEpisodeAudio(article,kind){
  if(!article.audio||window.RevistaTrailers.hasText(article))return '';
@@ -82,17 +82,20 @@ function lastPageMarkup(image,link,zoom=false){
   return `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-pdf-last-page="true" style="${linkStyle}">${markup}</a>`;
 }
 function page(content,cls='',article=null,text=null){pages.push({content,cls,article,text});}
-const editionColorStyle=document.createElement('style');
-document.head.append(editionColorStyle);
-let editionColorReady=Promise.resolve(),editionColorRevision=0;
+const editionColorStyle=document.createElement('style'),sectionColorStyle=document.createElement('style');
+sectionColorStyle.id='sectionColorStyles';
+document.head.append(editionColorStyle,sectionColorStyle);
+let editionColorReady=Promise.resolve(),editionColorRevision=0,sectionColorReady=Promise.resolve();
 function updateEditionColor(edition){
   const revision=++editionColorRevision;
   editionColorStyle.textContent='';
+  sectionColorStyle.textContent='';
+  sectionColorStyle.dataset.ready='false';
   editionColorReady=RevistaEditionColor.resolve(edition).then(theme=>{
     if(revision===editionColorRevision)editionColorStyle.textContent=RevistaEditionColor.css(theme);
   });
 }
-function sectionDivider(title){page('<div class="eyebrow">PRAZERES INTERROMPIDOS</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div style="width:64px;border-top:1px solid var(--section-rule,#d0af83);margin-bottom:30px"></div><h2 style="font:48px/1.08 Georgia;letter-spacing:-1px;margin:0 0 28px">'+esc(title).replace(/\n/g,'<br>')+'</h2></div>','cover section-divider')}
+function sectionDivider(title,sectionKey){page('<div class="eyebrow">PRAZERES INTERROMPIDOS</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div style="width:64px;border-top:1px solid var(--section-rule,#d0af83);margin-bottom:30px"></div><h2 style="font:48px/1.08 Georgia;letter-spacing:-1px;margin:0 0 28px">'+esc(title).replace(/\n/g,'<br>')+'</h2></div>','cover section-divider');pages[pages.length-1].sectionKey=sectionKey}
 function showPublicationPreview(){
  window.RevistaAudio?.pause?.();window.RevistaAudio?.setArticles([]);window.RevistaTheme?.start([],[]);if(pageObserver)pageObserver.disconnect();if(flip){flip.destroy();flip=null}
  document.body.classList.add('publication-preview');$('#contents').disabled=true;$('#bookWrap').classList.remove('first-cover','last-cover');
@@ -155,24 +158,24 @@ const tocCount=paginateContents(indexPlan).length;for(let k=0;k<tocCount;k++)pag
 const addEpisode=(a,i)=>{const isExtra=i>=edition.articles.length;starts.push(pages.length);contentsEntries.push({kind:'item',title:a.title,subtitle:a.author||a.section||'',start:pages.length});if(a.imageType==='poster'&&a.cover)page(`<img src="${esc(safeImage(a.cover))}" alt="Cartaz do episódio — ${esc(a.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:center">${a.hasText===false&&a.audio?episodePlayer(a,i,'poster-player')+`<a class="pdf-only poster-audio-link" data-pdf-audio="true" href="${esc(safeURL(a.audio))}" style="position:absolute;inset:0"></a>`:''}`,'poster-page',a);else if(!isExtra||a.cover)page(`<div class="eyebrow">${esc(a.section||'LEITURAS')} · ${String(i+1).padStart(2,'0')}</div><div class="book-slot">${a.cover?`<img src="${esc(safeImage(a.cover))}" alt="Capa original de ${esc(a.title)}">`:'<span>Espaço para<br>a capa original<small>DEMONSTRAÇÃO<br>SEM LIVRO ASSOCIADO</small></span>'}</div><h3 class="meta-title">${esc(a.title)}</h3><div class="metadata">Autor: ${esc(a.author)}<br>Editora: ${esc(a.publisher)}<br>Voz: ${esc(a.voice)}</div>${a.hasText===false&&a.audio?episodePlayer(a,i):''}`, '',a);
 if(isExtra&&!a.cover&&a.hasText===false)page('<div class="eyebrow">EPISÓDIOS EXTRA</div><h2>'+esc(a.title)+'</h2>'+(a.voice?'<p>Voz do episódio: '+esc(a.voice)+'</p>':'')+(a.audio?episodePlayer(a,i):''),'',a);
 const chunks=a.hasText===false?[]:splitText(a.text,a);chunks.forEach((t,k)=>page(`${textPageHeading(a,k>0)}<div class="text-block article-prose">${prose(t)}</div>${k===chunks.length-1?articleCredits(a):""}${k===chunks.length-1&&a.audio?episodePlayer(a,i):(k===chunks.length-1&&!a.audio?`<p class="note">${edition.demo?'Texto demonstrativo · Sem áudio associado.':'Sem ligação áudio disponível.'}</p>`:'')}`,'text-page',a,t));};
-if(edition.articles.length){contentsEntries.push({kind:'section',title:'Episódios do Podcast',subtitle:'',start:pages.length});sectionDivider('Episódios\ndo Podcast');edition.articles.forEach(addEpisode)}
-if(edition.extraArticles?.length){contentsEntries.push({kind:'section',title:'Episódios Extra',subtitle:'',start:pages.length});sectionDivider('Episódios\nExtra');edition.extraArticles.forEach((a,i)=>addEpisode(a,edition.articles.length+i))}
+if(edition.articles.length){contentsEntries.push({kind:'section',title:'Episódios do Podcast',subtitle:'',start:pages.length});sectionDivider('Episódios\ndo Podcast','articles');edition.articles.forEach(addEpisode)}
+if(edition.extraArticles?.length){contentsEntries.push({kind:'section',title:'Episódios Extra',subtitle:'',start:pages.length});sectionDivider('Episódios\nExtra','extraArticles');edition.extraArticles.forEach((a,i)=>addEpisode(a,edition.articles.length+i))}
 
-if(publishedTrailers.length){trailerStart=pages.length;contentsEntries.push({kind:'section',title:window.RevistaTrailers.sectionTitle,subtitle:'',start:trailerStart});sectionDivider('Book Trailers -\nEpisódios do\nNosso Arquivo');publishedTrailers.forEach(t=>{
+if(publishedTrailers.length){trailerStart=pages.length;contentsEntries.push({kind:'section',title:window.RevistaTrailers.sectionTitle,subtitle:'',start:trailerStart});sectionDivider('Book Trailers -\nEpisódios do\nNosso Arquivo','bookTrailers');publishedTrailers.forEach(t=>{
  contentsEntries.push({kind:'item',title:t.title||'Book Trailer',subtitle:t.author||'',start:pages.length});
  const audio=archiveEpisodeAudio(t,'trailer');
  page('<div class="eyebrow">EPISÓDIOS DO NOSSO ARQUIVO</div><h2>'+esc(t.title||'Book Trailer')+'</h2><p class="trailer-book-meta">'+[t.author,t.publisher].filter(Boolean).map(esc).join(' · ')+'</p>'+window.RevistaTrailers.markup(t)+audio,audio?'trailer-page trailer-audio-page':'trailer-page',t);pages[pages.length-1].trailer=t;
  if(window.RevistaTrailers.hasText(t)){const chunks=splitText(t.text,t);chunks.forEach((text,k)=>{const last=k===chunks.length-1,body=t.sampleTextPlaceholder&&!String(t.text||'').trim()?'<div class="trailer-text-placeholder"><span>Texto do episódio</span><p>Espaço reservado ao texto integral.</p></div>':prose(text);page(textPageHeading(t,k>0)+'<div class="text-block article-prose">'+body+'</div>'+(last?articleCredits(t):'')+(last&&t.audio?episodePlayer(t,audioArticles.indexOf(t)):'') ,'text-page trailer-text-page',t,text);});}
 });}
 
-if(publishedGifs.length){contentsEntries.push({kind:'section',title:window.RevistaGIFs.sectionTitle,subtitle:'',start:pages.length});sectionDivider('Book GIFs -\nEpisódios do\nNosso Arquivo');publishedGifs.forEach(g=>{
+if(publishedGifs.length){contentsEntries.push({kind:'section',title:window.RevistaGIFs.sectionTitle,subtitle:'',start:pages.length});sectionDivider('Book GIFs -\nEpisódios do\nNosso Arquivo','bookGifs');publishedGifs.forEach(g=>{
  contentsEntries.push({kind:'item',title:g.title||'Book GIF',subtitle:g.author||'',start:pages.length});
  page('<div class="eyebrow">EPISÓDIOS DO NOSSO ARQUIVO</div><h2>'+esc(g.title||'Book GIF')+'</h2><p class="trailer-book-meta">'+[g.author,g.publisher].filter(Boolean).map(esc).join(' · ')+'</p>'+window.RevistaGIFs.markup(g)+archiveEpisodeAudio(g,'gif'),'trailer-page gif-page',g);pages[pages.length-1].gif=g;
  if(window.RevistaGIFs.hasText(g)){const chunks=splitText(g.text,g);chunks.forEach((text,k)=>{const last=k===chunks.length-1;page(textPageHeading(g,k>0)+'<div class="text-block article-prose">'+prose(text)+'</div>'+(last?articleCredits(g):'')+(last&&g.audio?episodePlayer(g,audioArticles.indexOf(g)):''),'text-page gif-text-page',g,text)})}
 });}
 
 const publishedNews=(edition.news||[]).filter(n=>n.image||(n.hasText!==false&&n.text?.trim()));
-if(publishedNews.length){newsStart=pages.length;page('<div class="eyebrow">PRAZERES INTERROMPIDOS</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div style="width:64px;border-top:1px solid var(--section-rule,#d0af83);margin-bottom:30px"></div><h2 style="font:48px/1.08 Georgia;letter-spacing:-1px;margin:0 0 28px">Novidades<br>do Projeto</h2><p style="font:19px/1.6 Georgia;max-width:290px">O que há de novo no<br>Prazeres Interrompidos.</p></div>','cover news-transition');publishedNews.forEach(n=>{
+if(publishedNews.length){newsStart=pages.length;page('<div class="eyebrow">PRAZERES INTERROMPIDOS</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div style="width:64px;border-top:1px solid var(--section-rule,#d0af83);margin-bottom:30px"></div><h2 style="font:48px/1.08 Georgia;letter-spacing:-1px;margin:0 0 28px">Novidades<br>do Projeto</h2><p style="font:19px/1.6 Georgia;max-width:290px">O que há de novo no<br>Prazeres Interrompidos.</p></div>','cover news-transition');pages[pages.length-1].sectionKey='news';publishedNews.forEach(n=>{
 const link=n.url&&safeURL(n.url)?'<a data-pdf-news="true" class="listen" href="'+esc(safeURL(n.url))+'" target="_blank" rel="noopener">Mais informações ↗</a>':'';
 const newsFirstPage=pages.length;newsIndex.push({kind:'item',title:n.title,subtitle:'',start:newsFirstPage});if(n.image)page((link?'<a data-pdf-news="true" href="'+esc(safeURL(n.url))+'" target="_blank" rel="noopener" style="position:absolute;inset:0">':'')+'<img src="'+esc(safeImage(n.image))+'" alt="'+esc(n.title)+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill">'+(link?'</a>':''),'poster-page');
 const first=pages.length;
@@ -189,9 +192,13 @@ if(lastPageImage){
 }
 if(edition.backCover)page(`<img class="${coverClass}" src="${esc(safeImage(edition.backCover))}" alt="Contracapa da revista" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${coverFit};object-position:center;background:var(--paper)">`,'uploaded-back-cover');else page(`<div class="eyebrow">PRAZERES INTERROMPIDOS</div><div class="cover-art"><span>pi</span></div><h2>O prazer<br>de continuar<br>a ler.</h2><p>Projeto Internacional de Promoção da Leitura,<br>dos Livros e dos Escritores</p><p>Publicação mensal · ${esc(edition.month)}</p><p>${edition.demo?'Edição experimental<br>Conteúdos exclusivamente demonstrativos.':''}</p><a href="https://www.prazeresinterrompidos.pt" target="_blank" rel="noopener" style="font-size:11px">www.prazeresinterrompidos.pt ↗</a>`,'cover generated-back-cover');
 const indexEntries=contentsEntries;if(newsStart>=0)indexEntries.push({kind:'section',title:'Novidades do Projeto',subtitle:'',start:newsStart});indexEntries.push(...newsIndex);
+let indexSectionStart;
+for(const entry of indexEntries){if(entry.kind==='section')indexSectionStart=entry.start;if(entry.kind==='item')entry.sectionStart=indexSectionStart;}
 const indexSheets=paginateContents(indexEntries);
 for(let toc=0;toc<tocCount;toc++)pages[tocStart+toc].content='<div class="eyebrow">NESTA EDIÇÃO</div>'+(toc===0?'<h2>Índice.</h2>':'')+indexSheets[toc].map(contentsEntry).join('');
 window.RevistaTheme?.start(pages,themeArticles);
+const colorRevision=editionColorRevision;
+sectionColorReady=RevistaEditionColor.sections(edition,pages).then(css=>{if(colorRevision===editionColorRevision){sectionColorStyle.textContent=css;sectionColorStyle.dataset.ready='true'}});
 if(flip){flip.destroy();$('#bookWrap').innerHTML='<div id="book"></div>'}$('#book').innerHTML=pages.map((p,i)=>`<div class="page ${p.cls} ${p.themeClass||''}" data-sheet-index="${i}" ${i===0||i===pages.length-1?'data-density="hard"':''}><div class="page-inner">${p.content}<div class="folio" ${(p.cls==='uploaded-cover'||p.cls==='uploaded-back-cover'||p.cls==='poster-page')?'hidden style="display:none"':''}><span>${edition.demo?'EDIÇÃO EXPERIMENTAL':'PRAZERES INTERROMPIDOS'}</span><span>${String(i+1).padStart(2,'0')}</span></div></div></div>`).join('');
 const mobile=matchMedia('(pointer: coarse)').matches||innerWidth<=700;document.body.classList.toggle('touch-reader',mobile);$('#hint').textContent=mobile?'Deslize para os lados ou use as setas. Use A+ para ampliar a leitura.':'Folheie pelos cantos ou use as setas.';let initial=0;const params=new URLSearchParams(location.hash.slice(1));try{initial=params.get('edicao')===edition.id?Number(params.get('pagina')||1)-1:Number(localStorage.getItem('pi-page-'+edition.id)||0)}catch{}if(new URLSearchParams(location.search).get('amostra')==='trailers'&&!params.has('pagina')&&trailerStart>=0)initial=trailerStart;initial=Math.max(0,Math.min(pages.length-1,initial||0));
 flip=mobile?createTouchReader($('#book'),initial):new St.PageFlip($('#book'),{width:460,height:640,size:'stretch',minWidth:260,maxWidth:460,minHeight:362,maxHeight:640,showCover:true,usePortrait:true,autoSize:true,mobileScrollSupport:true,flippingTime:matchMedia('(prefers-reduced-motion: reduce)').matches?0:700,maxShadowOpacity:.18,startPage:initial,clickEventForward:true,useMouseEvents:true,swipeDistance:35});
@@ -246,10 +253,10 @@ let pdfFrame;
 $('#downloadPDF').onclick=async()=>{
  const button=$('#downloadPDF'),notice=$('#exportState');button.disabled=true;notice.textContent='A preparar as páginas…';
  try{
- await Promise.all([window.RevistaTheme?.ready(),editionColorReady]);
+ await Promise.all([window.RevistaTheme?.ready(),editionColorReady,sectionColorReady]);
  if(pdfFrame)pdfFrame.remove();pdfFrame=document.createElement('iframe');pdfFrame.title='Edição preparada para guardar em PDF';pdfFrame.style.cssText='position:fixed;left:-10000px;top:0;width:460px;height:640px;border:0';document.body.append(pdfFrame);
  const doc=pdfFrame.contentDocument;
- const styles=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(l=>'<link rel="stylesheet" href="'+esc(l.href)+'">').join('')+'<style>'+textStyles.textContent+editionColorStyle.textContent+(window.RevistaTheme?.css()||'')+'</style>';
+ const styles=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(l=>'<link rel="stylesheet" href="'+esc(l.href)+'">').join('')+'<style>'+textStyles.textContent+editionColorStyle.textContent+sectionColorStyle.textContent+(window.RevistaTheme?.css()||'')+'</style>';
  const content=pages.map((p,i)=>'<section id="pdf-page-'+(i+1)+'" class="page '+esc(p.cls+(p.themeClass?' '+p.themeClass:''))+'"><div class="page-inner">'+p.content+((p.cls==='uploaded-cover'||p.cls==='uploaded-back-cover'||p.cls==='poster-page')?'':'<div class="folio"><span>'+(edition.demo?'EDIÇÃO EXPERIMENTAL':'PRAZERES INTERROMPIDOS')+'</span><span>'+String(i+1).padStart(2,'0')+'</span></div>')+'</div></section>').join('');
  doc.open();doc.write('<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><title>Prazeres Interrompidos - '+esc(edition.month)+' - N.º '+esc(edition.number)+'</title>'+styles+'<style>@page{size:460px 640px;margin:0}html,body{margin:0;padding:0;width:460px;background:white}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{position:relative!important;display:block!important;width:460px!important;height:640px!important;margin:0!important;break-after:page;page-break-after:always;break-inside:avoid;border:0;box-shadow:none!important;overflow:hidden}.page:last-child{break-after:auto;page-break-after:auto}.page-inner{position:relative!important;width:460px!important;height:640px!important;transform:none!important}.index-item{color:inherit}.listen{text-decoration:none}a{color:inherit;text-decoration:none}</style></head><body>'+content+'</body></html>');doc.close();
  // Keep audio and index destinations clickable in the PDF.
@@ -268,8 +275,4 @@ $('#downloadPDF').onclick=async()=>{
  }catch(error){notice.textContent='Não foi possível preparar o PDF. '+error.message}
  finally{button.disabled=false}
 };
-
-
-
-
 
