@@ -2,6 +2,17 @@
   "version": 1,
   "editions": [
     {
+      "id": "2026-11",
+      "number": "01",
+      "month": "novembro 2026",
+      "headline": "Novas leituras.",
+      "released": false,
+      "coverReleased": true,
+      "cover": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/reviews/assets/814ee78bf02c349b315baf0c0230416a4dd6e5d205e9dd9db2d12d899721e7d7.webp",
+      "file": "editions/323032362d3131.js",
+      "revision": "26dd99e2a5508c9e32fbed76727e51ed94b1fcbb"
+    },
+    {
       "id": "2026-10",
       "number": "00",
       "month": "outubro 2026",
