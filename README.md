@@ -86,8 +86,10 @@ O código próprio deste protótipo pode ser usado e adaptado pelo projeto. Os m
 ## Países dos visitantes do leitor
 
 Preparação autorizada em 30/11/2026: Cloudflare Web Analytics, sem cookies de análise.
-O ficheiro `revista-country-presence.json` começa com `enabled: false` e sem token;
-a recolha só é ativada depois de ligar a conta e validar a consulta real ao mapa.
+O ficheiro `revista-country-presence.json` está ativo desde 30/11/2026, com o token
+público fornecido pelo responsável. A Cloudflare pode começar a recolher visitas.
+A importação automática para o mapa requer ainda a chave de leitura da conta
+Cloudflare e a validação da consulta real; não se deve confundir as duas ligações.
 O token público do site pode constar deste ficheiro; a chave de API de leitura
 fica exclusivamente no segredo do servidor do mapa. O código ignora pré-visualizações,
 GPC e Do Not Track, desativa SPA e não mede folhear, áudio nem pedidos de PDF.
