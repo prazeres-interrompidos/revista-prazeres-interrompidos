@@ -25,7 +25,7 @@ Protótipo funcional, edição experimental n.º 00, Outubro de 2026. Todos os a
 
 ## Abrir e ler
 
-Abra index.html no navegador após extrair o ZIP. Não é necessário instalar software nem descarregar ficheiros para ler a versão alojada online. Todos os recursos do leitor, incluindo a biblioteca de animação, estão no pacote; não usa CDN, fontes externas, analítica, subscrições ou marcas de água.
+Abra index.html no navegador após extrair o ZIP. Não é necessário instalar software nem descarregar ficheiros para ler a versão alojada online. A biblioteca de animação está incluída no pacote. As estatísticas opcionais do Google Analytics só são ativadas com o consentimento do visitante; não são necessárias para ler a revista.
 
 No computador: capa isolada e páginas duplas. Em larguras pequenas: página individual. Use setas, os cantos da página, teclado (setas esquerda/direita) ou deslize. Índice permite acesso direto. O campo Página aceita um número. A+ abre a leitura ampliada com tamanho de letra ajustável e texto integral de cada artigo. Esc fecha as janelas.
 
@@ -81,3 +81,15 @@ Mantenha também uma ligação «Abrir revista numa nova janela», particularmen
 - vendor/LICENSE-StPageFlip.txt: licença original, a manter na distribuição.
 
 O código próprio deste protótipo pode ser usado e adaptado pelo projeto. Os materiais editoriais reais mantêm os direitos dos seus titulares. Não é necessário colocar qualquer marca comercial visível da biblioteca de animação.
+
+
+
+## Países dos leitores — novembro de 2026
+
+O leitor regista, apenas depois de o visitante aceitar as estatísticas, a abertura de uma edição publicada, o primeiro folhear e o pedido para guardar em PDF. O país é obtido pelo Google Analytics existente, sem nomes nem contactos enviados pelo código da revista. O Analytics recebe também os seus dados técnicos habituais. Os eventos são `revista_aberta`, `revista_folheada` e `revista_pdf_pedido`, com o identificador da edição em `content_id`.
+
+O pedido de PDF corresponde à abertura da impressão para guardar o ficheiro: não confirma um download concluído ou uma leitura offline. Rascunhos, pré-visualizações e edições ainda não publicadas não são medidos. O visitante pode recusar sem impedir a leitura e pode alterar a escolha em «Privacidade», no rodapé. Os cookies de estatísticas são de sessão e a preferência de consentimento é guardada durante seis meses. Não são usados recursos de publicidade ou Google Signals.
+
+O responsável consulta os países por origem ou numa lista conjunta, em Administração do site O Mundo Podcast. O detalhe das origens é privado; por sua indicação, a presença conjunta de países também alimenta o mapa público da Revista. Os países repetidos são contados uma vez. A recolha não altera os conteúdos, a paginação ou os ficheiros das edições.
+
+Para testar sem acrescentar países às estatísticas ou ao mapa, abrir o leitor com `?analytics_test=1`. As ações ficam com o nome `revista_diagnostico`, excluído das consultas reais. Testes locais: `node --test tests/reader-analytics.test.cjs`.
