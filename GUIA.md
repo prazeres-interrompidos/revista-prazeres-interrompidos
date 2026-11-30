@@ -81,3 +81,16 @@ Mantenha também uma ligação «Abrir revista numa nova janela», particularmen
 - vendor/LICENSE-StPageFlip.txt: licença original, a manter na distribuição.
 
 O código próprio deste protótipo pode ser usado e adaptado pelo projeto. Os materiais editoriais reais mantêm os direitos dos seus titulares. Não é necessário colocar qualquer marca comercial visível da biblioteca de animação.
+
+
+## Países dos visitantes do leitor
+
+Preparação autorizada em 30/11/2026: Cloudflare Web Analytics, sem cookies de análise.
+O ficheiro `revista-country-presence.json` começa com `enabled: false` e sem token;
+a recolha só é ativada depois de ligar a conta e validar a consulta real ao mapa.
+O token público do site pode constar deste ficheiro; a chave de API de leitura
+fica exclusivamente no segredo do servidor do mapa. O código ignora pré-visualizações,
+GPC e Do Not Track, desativa SPA e não mede folhear, áudio nem pedidos de PDF.
+Quando ativo, mostra apenas uma ligação normal a `privacidade.html` no rodapé.
+Os países do leitor podem ser consultados separadamente dos da página do site,
+e o mapa público apresenta a união sem duplicações.
