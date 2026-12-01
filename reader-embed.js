@@ -10,9 +10,9 @@ async function shareCurrentEdition(){
  try{const entries=await root.RevistaEditions.catalog();const selected=document.body.dataset.loadedEdition||new URLSearchParams(location.hash.slice(1)).get('edicao');sharedEdition=entries.find(entry=>entry.id===selected)||root.RevistaPublication.latestReadable(entries);}catch{}
  finally{button.disabled=false;}
  const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
- const target=new URL('leitor.html',root.RevistaEditions.base),page=Number(document.getElementById('pageNumber').value)||1;
+ const target=new URL('leitor.html',root.RevistaEditions.base),page=1;
  target.hash=new URLSearchParams({edicao:sharedEdition?.id||document.body.dataset.loadedEdition,pagina:String(page)}).toString();
- const data={url:target.href,title:'Revista do Podcast'+(sharedEdition?' · N.º '+sharedEdition.number:''),text:(sharedEdition?.month||'Revista do Podcast')+' · Página '+page};
+ const data={url:target.href,title:'Revista do Podcast'+(sharedEdition?' · N.º '+sharedEdition.number:''),text:(sharedEdition?.month||'Revista do Podcast')+' · Capa'};
  let cover='';
  try{const source=new URL(sharedEdition?.cover||'',root.RevistaEditions.base);if(sharedEdition?.cover&&['https:','data:'].includes(source.protocol))cover=source.href;}catch{}
  const label=sharedEdition?'N.º '+sharedEdition.number+' · '+sharedEdition.month:'Edição Atual';
@@ -23,7 +23,7 @@ async function shareCurrentEdition(){
  (cover?'<figure style="margin:12px 0 20px;text-align:center"><img id="shareCoverImage" src="'+esc(cover)+'" alt="Capa para partilhar — '+esc(sharedEdition.month)+'" style="display:block;max-width:100%;width:auto;max-height:40dvh;margin:0 auto 10px;box-shadow:0 6px 20px #0002"><figcaption>'+esc(label)+'</figcaption></figure>':'<p>A capa não está disponível neste momento.</p>')+
  '<div style="display:flex;flex-wrap:wrap;gap:10px">'+networks.map(([name,url])=>'<a style="padding:12px;border:1px solid #c8bdad" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+name+'</a>').join('')+'</div>'+
  '<p style="display:flex;gap:10px;flex-wrap:wrap">'+(cover?'<a id="saveShareCover" style="padding:12px;border:1px solid #c8bdad" href="'+esc(cover)+'" download target="_blank" rel="noopener noreferrer">Guardar capa</a>':'')+'<button id="nativeCoverShare" hidden style="padding:12px">Partilhar capa e ligação</button><button id="copyCurrentLink" style="padding:12px">Copiar ligação</button></p>'+
- '<input id="currentShareLink" aria-label="Ligação desta edição" readonly style="width:100%;padding:10px;box-sizing:border-box" value="'+esc(data.url)+'"><p id="currentShareState" role="status"></p><p class="note">A ligação abre esta edição na página selecionada. Para enviar esta capa como imagem, guarda-a ou usa «Partilhar capa e ligação», quando disponível.</p>';
+ '<input id="currentShareLink" aria-label="Ligação desta edição" readonly style="width:100%;padding:10px;box-sizing:border-box" value="'+esc(data.url)+'"><p id="currentShareState" role="status"></p><p class="note">A ligação abre a capa desta edição. Para enviar esta capa como imagem, guarda-a ou usa «Partilhar capa e ligação», quando disponível.</p>';
  panel.showModal();
  const notice=document.getElementById('currentShareState');
  document.getElementById('copyCurrentLink').onclick=async()=>{try{await navigator.clipboard.writeText(data.url);notice.textContent='Ligação copiada.';}catch{document.getElementById('currentShareLink').select();notice.textContent='Seleciona e copia a ligação apresentada.';}};
@@ -55,7 +55,7 @@ async function shareCurrentEdition(){
  }catch{/* The original cover remains available through the download link. */}
 }
 const share=document.getElementById('sharePage');
-if(share&&document.body.dataset.editionMode==='current'){share.textContent='↗ Partilhar esta página';share.disabled=!document.body.dataset.loadedEdition;if(share.disabled){const ready=new MutationObserver(()=>{if(document.body.dataset.loadedEdition){share.disabled=false;ready.disconnect();}});ready.observe(document.body,{attributes:true,attributeFilter:['data-loaded-edition']});}share.onclick=()=>void shareCurrentEdition();}
+if(share&&document.body.dataset.editionMode==='current'){share.textContent='↗ Partilhar esta edição';share.disabled=!document.body.dataset.loadedEdition;if(share.disabled){const ready=new MutationObserver(()=>{if(document.body.dataset.loadedEdition){share.disabled=false;ready.disconnect();}});ready.observe(document.body,{attributes:true,attributeFilter:['data-loaded-edition']});}share.onclick=()=>void shareCurrentEdition();}
 
 if(window.self===window.top)return;
 const fullscreen=document.getElementById('fullscreen');
