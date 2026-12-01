@@ -7,6 +7,8 @@ if(nav&&administration){administration.classList.add('reader-admin');nav.appendC
 if(window.self===window.top)return;
 const fullscreen=document.getElementById('fullscreen');
 if(!fullscreen)return;
+fullscreen.hidden=true;
+fullscreen.style.display='none';
 const openWindow=document.createElement('button');
 openWindow.type='button';
 openWindow.id='openReaderWindow';
