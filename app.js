@@ -242,13 +242,14 @@ const readerActions=document.createElement('div');
 readerActions.className='controls';
 readerActions.innerHTML='<button id="sharePage">↗ Partilhar esta edição</button><span class="divider"></span><button id="downloadPDF">↓ Guardar revista em PDF</button><span id="exportState" role="status" style="font-size:12px"></span>';
 document.querySelector('.controls').insertAdjacentElement('afterend',readerActions);
-function pageShareData(){
- const url=new URL('leitor.html',location.href);url.search='';url.hash=new URLSearchParams({edicao:edition.id,pagina:'1'}).toString();
- return {url:url.href,title:'Prazeres Interrompidos · N.º '+edition.number,text:edition.month+' · Capa'};
+async function pageShareData(){
+ const preview=await window.RevistaShareLinks.resolve(edition.id);
+ return {url:preview.url,title:'Prazeres Interrompidos · N.º '+edition.number,text:edition.month+' · Capa'};
 }
-$('#sharePage').onclick=()=>{
+$('#sharePage').onclick=async()=>{
  if(new URLSearchParams(location.search).has('preview')||new URLSearchParams(location.search).has('rascunho')){openPanel('<h2>Partilhar esta edição</h2><p>Publique a edição antes de partilhar. Esta pré-visualização contém alterações que os leitores ainda não podem ver.</p>');return}
- const data=pageShareData(),u=encodeURIComponent(data.url),message=encodeURIComponent(data.title+' · '+data.text+' '+data.url);
+ let data;try{data=await pageShareData();}catch{openPanel('<h2>A preparar a partilha</h2><p>A capa está a ser atualizada. Volte a tentar dentro de instantes.</p><button id="retryCoverShare">Tentar novamente</button>');$('#retryCoverShare').onclick=()=>{$('#panel').close();$('#sharePage').click();};return;}
+ const u=encodeURIComponent(data.url),message=encodeURIComponent(data.title+' · '+data.text+' '+data.url);
  const networks=[['WhatsApp','https://wa.me/?text='+message],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],['Telegram','https://t.me/share/url?url='+u+'&text='+encodeURIComponent(data.title+' · '+data.text)],['X','https://twitter.com/intent/tweet?url='+u+'&text='+encodeURIComponent(data.title+' · '+data.text)],['LinkedIn','https://www.linkedin.com/sharing/share-offsite/?url='+u],['Email','mailto:?subject='+encodeURIComponent(data.title)+'&body='+message]];
  openPanel('<h2>Partilhar esta edição</h2><p>'+esc(data.text)+'</p><div style="display:flex;flex-wrap:wrap;gap:12px">'+networks.map(([label,url])=>'<a style="padding:12px;border:1px solid #c8bdad" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>').join('')+'</div><p><button id="nativeShare" style="padding:12px" '+(!navigator.share?'hidden':'')+'>Mais aplicações…</button><button id="copyPageLink" style="padding:12px">Copiar ligação</button></p><input id="pageShareLink" aria-label="Ligação desta página" readonly style="width:100%;padding:10px" value="'+esc(data.url)+'"><p id="shareState" role="status"></p><p class="note">A ligação abre a capa desta edição. Para Instagram e outras aplicações, use «Mais aplicações» quando disponível ou copie a ligação.</p>');
  $('#nativeShare').onclick=async()=>{try{await navigator.share(data)}catch(error){if(error.name!=='AbortError')$('#shareState').textContent='Copie a ligação para partilhar nesta aplicação.'}};

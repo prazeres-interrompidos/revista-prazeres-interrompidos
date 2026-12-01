@@ -7,6 +7,9 @@ on:
       - covers/**
       - automation/generate-share-pages.cjs
       - tests/share-previews.test.cjs
+      - tests/share-links.test.cjs
+      - share-links.js
+      - automation/verify-share-pages.cjs
       - .github/workflows/share-previews.yml
   workflow_dispatch:
 permissions:
@@ -60,3 +63,5 @@ jobs:
           if(!response.ok)throw Error('Não foi possível pedir a publicação das capas: HTTP '+response.status+' '+await response.text());
           console.log('Publicação das capas e ligações pedida.');
           NODE
+      - name: Verificar páginas públicas e capas
+        run: node automation/verify-share-pages.cjs
