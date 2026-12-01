@@ -1,9 +1,6 @@
 /* Isolated integration test: shared reader files are unchanged. */
 (function(){
 'use strict';
-const nav=document.querySelector('header nav');
-const administration=document.querySelector('footer a');
-if(nav&&administration){administration.classList.add('reader-admin');nav.appendChild(administration);}
 if(window.self===window.top)return;
 const fullscreen=document.getElementById('fullscreen');
 if(!fullscreen)return;
