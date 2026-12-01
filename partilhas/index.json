@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "editions": {
+    "2026-10": {
+      "url": "partilhas/2026-10.html",
+      "image": "partilhas/capas/2026-10.jpg",
+      "imageVersion": "dc927333a8354dac",
+      "coverSource": "covers/323032362d3130.svg?v=a194deac208eba07bcece38a2ee524b2ed86b62b",
+      "width": 900,
+      "height": 1250
+    },
+    "2026-11": {
+      "url": "partilhas/2026-11.html",
+      "image": "partilhas/capas/2026-11.jpg",
+      "imageVersion": "2442eae22f4b7b06",
+      "coverSource": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/reviews/assets/814ee78bf02c349b315baf0c0230416a4dd6e5d205e9dd9db2d12d899721e7d7.webp",
+      "width": 900,
+      "height": 1350
+    }
+  }
+}
