@@ -278,7 +278,13 @@ $('#downloadPDF').onclick=async()=>{
  // Google Sites blocks printing inside its frame; use its permitted separate window.
  // Open during the click, before waiting for fonts or images, to preserve user activation.
  if(window.self!==window.top){
-  pdfPopup=window.open('about:blank','_blank','popup=yes,width=560,height=760');
+  const display=window.screen||{};
+  const availableWidth=display.availWidth||display.width||1280;
+  const availableHeight=display.availHeight||display.height||900;
+  const width=Math.round(availableWidth*0.9),height=Math.round(availableHeight*0.9);
+  const left=Math.round((display.availLeft||0)+(availableWidth-width)/2);
+  const top=Math.round((display.availTop||0)+(availableHeight-height)/2);
+  pdfPopup=window.open('about:blank','_blank','popup=yes,width='+width+',height='+height+',left='+left+',top='+top);
   if(!pdfPopup)throw Error('Abra a revista numa janela própria e volte a escolher «Guardar revista em PDF».');
   pdfPopup.opener=null;
   pdfPopup.document.title='A preparar a revista em PDF';

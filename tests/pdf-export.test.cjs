@@ -6,7 +6,7 @@ const source=fs.readFileSync('app.js','utf8');
 const handler=source.slice(source.indexOf('let pdfFrame;'));
 function setup({embedded=true,blocked=false,brokenImage=false}={}){
  const events=[],listeners=new Map(),button={disabled:false},notice={textContent:''};
- let html='';
+ let html='',opened;
  const doc={body:{style:{},textContent:''},readyState:'complete',images:brokenImage?[{complete:true,naturalWidth:0}]:[],fonts:{ready:Promise.resolve()},
   open(){},write(value){html=value;},close(){},querySelectorAll(){return[];}};
  const target={document:doc,closed:false,opener:{},
@@ -17,7 +17,7 @@ function setup({embedded=true,blocked=false,brokenImage=false}={}){
  const document={body:{append(){events.push('iframe');}},
   createElement(tag){assert.equal(tag,'iframe');return frame;},
   querySelectorAll(){return[{href:'https://example.test/style.css'}];}};
- const root={open(){events.push('open');return blocked?null:target;},
+ const root={screen:{availWidth:1920,availHeight:1080,availLeft:0,availTop:0},open(url,name,features){opened={url,name,features};events.push('open');return blocked?null:target;},
   RevistaTheme:{ready(){events.push('theme');return Promise.resolve();},css(){return'';}},
   RevistaTrailers:{preparePDF(){events.push('trailers');}},
   RevistaGIFs:{preparePDF(){events.push('gifs');},fitFrames(){events.push('fit');}}};
@@ -27,11 +27,16 @@ function setup({embedded=true,blocked=false,brokenImage=false}={}){
   editionColorReady:Promise.resolve(),sectionColorReady:Promise.resolve(),
   textStyles:{textContent:''},editionColorStyle:{textContent:''},sectionColorStyle:{textContent:''},esc:value=>String(value)};
  vm.runInNewContext(handler,context);
- return{events,listeners,button,notice,target,get html(){return html;}};
+ return{events,listeners,button,notice,target,get html(){return html;},get opened(){return opened;}};
 }
 test('o leitor incorporado abre a janela de PDF durante o clique e imprime a mesma edição',async()=>{
  const state=setup(),work=state.button.onclick();
  assert.equal(state.events[0],'open');
+ const size=Object.fromEntries(state.opened.features.split(',').map(item=>item.split('=')));
+ assert(Number(size.width)>1500&&Number(size.width)<1920,'pré-visualização ampla que cabe no ecrã');
+ assert(Number(size.height)>900&&Number(size.height)<1080);
+ assert.equal(Number(size.left)*2+Number(size.width),1920,'janela centrada na horizontal');
+ assert.equal(Number(size.top)*2+Number(size.height),1080,'janela centrada na vertical');
  assert.equal(state.html,'','a janela abre antes de aguardar imagens e tipos de letra');
  await work;
  assert(!state.events.includes('iframe'));
