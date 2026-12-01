@@ -4,19 +4,26 @@
     {
       "editionId": "2026-12",
       "file": "drafts/323032362d3132.json",
-      "signature": "534dfd1104eeea08ae2f350d3707fa5e511602ed0ea19c0ce097040f06d91d34",
-      "updatedAt": "2026-12-01T13:58:09.629Z",
+      "signature": "7445e733ce57571d18e3505241ea7f81db147aa166ec73b53500ead33614870d",
+      "updatedAt": "2026-12-01T14:12:50.845Z",
       "assets": [
+        "reviews/assets/043e7b923927b46b15935e18f78c73c4e0c3f52862d0114155ab9628a2f551cd.jpg",
+        "reviews/assets/0613434b30cb681de9a1e0d2b8caeeba51846b18c0198a97ab3e272007e44c18.webp",
         "reviews/assets/2d2d5d2c15aab99675bb219d5fc492f708665274e84054edf2bb529209a53b33.webp",
+        "reviews/assets/35a1cadfbb4babec3176d742f266c8141f0105a968b52582bf33f23a664ab345.webp",
+        "reviews/assets/38543767e5a0d360f91b925ee777ecf8ac348ff5b71e415d83761e3b2d90a3d1.webp",
         "reviews/assets/3f69c79f0f91ba59cb8ddd28799b81ca84acfa178ca78ead4cac0e969996d001.jpg",
         "reviews/assets/5211e95662312924219feb6b191bbb87f059e300d6948313bbf35d630b81dc07.webp",
         "reviews/assets/5bb9bfb227de4e6562a3147948cb9ef15c0c62eb11fee7f14114462e14abf143.jpg",
+        "reviews/assets/60e0112a7d23c6f7711e0005098957d950fea529996b70fc19fbbd5ebb4abe83.webp",
         "reviews/assets/66fcdbab50f87c2026df3917ca02a8e6db23a169b3bdac10bb8163ecc1e41fff.webp",
         "reviews/assets/8068e23f2971522b618c3e2afe791c4890ec542c04166f902ebb44858f44c0f9.webp",
+        "reviews/assets/907085a9ca66aeaddef09d4ef8cc07a50d166995207e62dff436c551abceca8b.webp",
         "reviews/assets/c70e6a7088fa746c8d1fa43e302bd16fa93b6e7a4b93159411bfc25c1b540c63.jpg",
-        "reviews/assets/d9fb7c921fdcf068923233e36aec2abd1097b8f26e7287cc6d859826d031cf3b.webp"
+        "reviews/assets/d9fb7c921fdcf068923233e36aec2abd1097b8f26e7287cc6d859826d031cf3b.webp",
+        "reviews/assets/e139925402f56a2371563ddf2decdb31924504cdae3baa31044aac750dd0b209.webp"
       ],
-      "revision": "751638553a3899792e99968b6cba6d907bd34573"
+      "revision": "a774f745e9779e64b0dcd5403415af3ba1b7d8bb"
     }
   ]
 }
