@@ -4,14 +4,15 @@
     {
       "editionId": "2026-12",
       "file": "drafts/323032362d3132.json",
-      "signature": "22aedbf393c65077d84827eb1929ebd938ede5f0fef613a8049f3e7945025fac",
-      "updatedAt": "2026-12-01T16:24:00.105Z",
+      "signature": "b54c9e19fd24c734bc785a1a413df3c92835a3c41e1245e93d7d1833f419a855",
+      "updatedAt": "2026-12-01T19:17:17.800Z",
       "assets": [
         "reviews/assets/043e7b923927b46b15935e18f78c73c4e0c3f52862d0114155ab9628a2f551cd.jpg",
         "reviews/assets/0613434b30cb681de9a1e0d2b8caeeba51846b18c0198a97ab3e272007e44c18.webp",
         "reviews/assets/2d2d5d2c15aab99675bb219d5fc492f708665274e84054edf2bb529209a53b33.webp",
         "reviews/assets/35a1cadfbb4babec3176d742f266c8141f0105a968b52582bf33f23a664ab345.webp",
         "reviews/assets/38543767e5a0d360f91b925ee777ecf8ac348ff5b71e415d83761e3b2d90a3d1.webp",
+        "reviews/assets/3e4bbc3fcbc858bf4e40f7ef42faf2bedc7d6b80fc864cec25c469ee738412d6.webp",
         "reviews/assets/3f69c79f0f91ba59cb8ddd28799b81ca84acfa178ca78ead4cac0e969996d001.jpg",
         "reviews/assets/5211e95662312924219feb6b191bbb87f059e300d6948313bbf35d630b81dc07.webp",
         "reviews/assets/55f53e836cb6f12195367897a8479eda83a068d3339a865b3973fa43ceaec9d4.webp",
@@ -22,6 +23,7 @@
         "reviews/assets/757a2c2e65b1499fd90b6be3409ea0b739b6bb36067f0b1173b182c08c246ca8.webp",
         "reviews/assets/8068e23f2971522b618c3e2afe791c4890ec542c04166f902ebb44858f44c0f9.webp",
         "reviews/assets/907085a9ca66aeaddef09d4ef8cc07a50d166995207e62dff436c551abceca8b.webp",
+        "reviews/assets/9502fed4615cc5a86e4946bf9237553e00c4af1fdeff0d60e3452db14a69008b.webp",
         "reviews/assets/987cb5811657cd0985631ea3779f6a71b4a9b80ae69d5e31fefd1c86ce66b706.jpg",
         "reviews/assets/a7dae4e4234120f4fb4248658c12f0145614bdff8053badf7ffe242735b7391d.webp",
         "reviews/assets/c70e6a7088fa746c8d1fa43e302bd16fa93b6e7a4b93159411bfc25c1b540c63.jpg",
@@ -32,7 +34,7 @@
         "reviews/assets/e139925402f56a2371563ddf2decdb31924504cdae3baa31044aac750dd0b209.webp",
         "reviews/assets/f0080bcb2ca526caa5efa02f2ee8ed4f1cfbe82807eb654b311433a1787b628b.webp"
       ],
-      "revision": "15034462195611963e892a85199d8bce48e013d0"
+      "revision": "7c2095d93e5fecfd0f1a0b7701c9a1e451557eb1"
     }
   ]
 }
