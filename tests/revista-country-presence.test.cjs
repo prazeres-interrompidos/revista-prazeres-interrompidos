@@ -19,6 +19,7 @@ test('o diagnóstico distingue carregamento de falha sem enviar eventos adiciona
 
 test('a edição atual e a sua janela usam a ligação existente; os ensaios não recolhem países',async()=>{
  for(const url of [
+ 'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/leitor.html',
  'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/edicao-atual.html',
  'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/edicao-atual.html?janela=1'
  ])assert.equal((await run({url})).scripts.length,1);

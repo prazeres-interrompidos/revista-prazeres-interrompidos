@@ -3,7 +3,7 @@
 'use strict';
 if(!root||!root.document)return;
 const doc=root.document,location=root.location,query=new URLSearchParams(location.search);
-const currentReader=location.pathname==='/revista-prazeres-interrompidos/edicao-atual.html';
+const currentReader=/^\/revista-prazeres-interrompidos\/(?:edicao-atual|leitor)\.html$/.test(location.pathname);
 if(location.origin!=='https://prazeres-interrompidos.github.io'||(!currentReader&&!/^\/revista-prazeres-interrompidos\/(?:index\.html)?$/.test(location.pathname)))return;
 const allowedKeys=currentReader?['edicao','pagina','janela']:['edicao','pagina'];
 if([...query.keys()].some(key=>!allowedKeys.includes(key)))return;
