@@ -16,6 +16,5 @@ root.fetch('revista-country-presence.json',{cache:'no-store',credentials:'omit',
  script.addEventListener('load',()=>script.setAttribute('data-revista-country-presence','loaded'),{once:true});
  script.addEventListener('error',()=>script.setAttribute('data-revista-country-presence','error'),{once:true});
  doc.head.appendChild(script);
- const footer=doc.querySelector('footer');if(footer&&!footer.querySelector('a[href="privacidade.html"]')){const link=doc.createElement('a');link.href='privacidade.html';link.textContent='Privacidade';link.style.marginLeft='12px';footer.appendChild(link);}
 }).catch(()=>{});
 })(typeof window==='undefined'?null:window);

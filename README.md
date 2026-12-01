@@ -93,6 +93,5 @@ Cloudflare e a validação da consulta real; não se deve confundir as duas liga
 O token público do site pode constar deste ficheiro; a chave de API de leitura
 fica exclusivamente no segredo do servidor do mapa. O código ignora pré-visualizações,
 GPC e Do Not Track, desativa SPA e não mede folhear, áudio nem pedidos de PDF.
-Quando ativo, mostra apenas uma ligação normal a `privacidade.html` no rodapé.
 Os países do leitor podem ser consultados separadamente dos da página do site,
 e o mapa público apresenta a união sem duplicações.
