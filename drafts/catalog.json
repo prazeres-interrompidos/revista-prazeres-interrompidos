@@ -1,4 +1,22 @@
 {
   "version": 1,
-  "drafts": []
+  "drafts": [
+    {
+      "editionId": "2026-12",
+      "file": "drafts/323032362d3132.json",
+      "signature": "534dfd1104eeea08ae2f350d3707fa5e511602ed0ea19c0ce097040f06d91d34",
+      "updatedAt": "2026-12-01T13:58:09.629Z",
+      "assets": [
+        "reviews/assets/2d2d5d2c15aab99675bb219d5fc492f708665274e84054edf2bb529209a53b33.webp",
+        "reviews/assets/3f69c79f0f91ba59cb8ddd28799b81ca84acfa178ca78ead4cac0e969996d001.jpg",
+        "reviews/assets/5211e95662312924219feb6b191bbb87f059e300d6948313bbf35d630b81dc07.webp",
+        "reviews/assets/5bb9bfb227de4e6562a3147948cb9ef15c0c62eb11fee7f14114462e14abf143.jpg",
+        "reviews/assets/66fcdbab50f87c2026df3917ca02a8e6db23a169b3bdac10bb8163ecc1e41fff.webp",
+        "reviews/assets/8068e23f2971522b618c3e2afe791c4890ec542c04166f902ebb44858f44c0f9.webp",
+        "reviews/assets/c70e6a7088fa746c8d1fa43e302bd16fa93b6e7a4b93159411bfc25c1b540c63.jpg",
+        "reviews/assets/d9fb7c921fdcf068923233e36aec2abd1097b8f26e7287cc6d859826d031cf3b.webp"
+      ],
+      "revision": "751638553a3899792e99968b6cba6d907bd34573"
+    }
+  ]
 }
