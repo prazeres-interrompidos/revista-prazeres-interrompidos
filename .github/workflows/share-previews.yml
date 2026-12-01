@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - catalog.json
+      - app.js
+      - tests/pdf-export.test.cjs
       - covers/**
       - automation/generate-share-pages.cjs
       - tests/share-previews.test.cjs

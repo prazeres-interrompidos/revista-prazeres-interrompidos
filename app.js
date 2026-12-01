@@ -273,10 +273,27 @@ $('#sharePage').onclick=async()=>{
 let pdfFrame;
 $('#downloadPDF').onclick=async()=>{
  const button=$('#downloadPDF'),notice=$('#exportState');button.disabled=true;notice.textContent='A preparar as páginas…';
+ let pdfPopup=null;
  try{
+ // Google Sites blocks printing inside its frame; use its permitted separate window.
+ // Open during the click, before waiting for fonts or images, to preserve user activation.
+ if(window.self!==window.top){
+  pdfPopup=window.open('about:blank','_blank','popup=yes,width=560,height=760');
+  if(!pdfPopup)throw Error('Abra a revista numa janela própria e volte a escolher «Guardar revista em PDF».');
+  pdfPopup.opener=null;
+  pdfPopup.document.title='A preparar a revista em PDF';
+  pdfPopup.document.body.textContent='A preparar a revista para guardar em PDF…';
+  pdfPopup.document.body.style.cssText='font:16px/1.5 Arial,sans-serif;padding:24px';
+ }
  await Promise.all([window.RevistaTheme?.ready(),editionColorReady,sectionColorReady]);
- if(pdfFrame)pdfFrame.remove();pdfFrame=document.createElement('iframe');pdfFrame.title='Edição preparada para guardar em PDF';pdfFrame.style.cssText='position:fixed;left:-10000px;top:0;width:460px;height:640px;border:0';document.body.append(pdfFrame);
- const doc=pdfFrame.contentDocument;
+ let doc;
+ if(pdfPopup){
+  if(pdfPopup.closed)throw Error('A janela de PDF foi fechada.');
+  doc=pdfPopup.document;
+ }else{
+  if(pdfFrame)pdfFrame.remove();pdfFrame=document.createElement('iframe');pdfFrame.title='Edição preparada para guardar em PDF';pdfFrame.style.cssText='position:fixed;left:-10000px;top:0;width:460px;height:640px;border:0';document.body.append(pdfFrame);
+  doc=pdfFrame.contentDocument;
+ }
  const styles=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(l=>'<link rel="stylesheet" href="'+esc(l.href)+'">').join('')+'<style>'+textStyles.textContent+editionColorStyle.textContent+sectionColorStyle.textContent+(window.RevistaTheme?.css()||'')+'</style>';
  const content=pages.map((p,i)=>'<section id="pdf-page-'+(i+1)+'" class="page '+esc(p.cls+(p.themeClass?' '+p.themeClass:''))+'"><div class="page-inner">'+p.content+((p.cls==='uploaded-cover'||p.cls==='uploaded-back-cover'||p.cls==='poster-page')?'':'<div class="folio"><span>'+(edition.demo?'EDIÇÃO EXPERIMENTAL':'PRAZERES INTERROMPIDOS')+'</span><span>'+String(i+1).padStart(2,'0')+'</span></div>')+'</div></section>').join('');
  doc.open();doc.write('<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><title>Prazeres Interrompidos - '+esc(edition.month)+' - N.º '+esc(edition.number)+'</title>'+styles+'<style>@page{size:460px 640px;margin:0}html,body{margin:0;padding:0;width:460px;background:white}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{position:relative!important;display:block!important;width:460px!important;height:640px!important;margin:0!important;break-after:page;page-break-after:always;break-inside:avoid;border:0;box-shadow:none!important;overflow:hidden}.page:last-child{break-after:auto;page-break-after:auto}.page-inner{position:relative!important;width:460px!important;height:640px!important;transform:none!important}.index-item{color:inherit}.listen{text-decoration:none}a{color:inherit;text-decoration:none}</style></head><body>'+content+'</body></html>');doc.close();
@@ -290,10 +307,13 @@ $('#downloadPDF').onclick=async()=>{
  await Promise.all(Array.from(doc.images).map(img=>img.complete?(img.naturalWidth?Promise.resolve():Promise.reject(Error('Uma imagem não carregou.'))):new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Uma imagem não carregou. Verifique as imagens e tente novamente.'))})));
  await doc.fonts.ready;
  window.RevistaGIFs.fitFrames(doc);
- await new Promise(resolve=>{if(doc.readyState==='complete')resolve();else pdfFrame.onload=resolve});
- notice.textContent='Escolha «Guardar como PDF» na janela de impressão, com escala 100%, sem cabeçalhos nem rodapés.';
- pdfFrame.contentWindow.focus();pdfFrame.contentWindow.print();
- }catch(error){notice.textContent='Não foi possível preparar o PDF. '+error.message}
+ const printWindow=pdfPopup||pdfFrame.contentWindow;
+ await new Promise(resolve=>{if(doc.readyState==='complete')resolve();else printWindow.addEventListener('load',resolve,{once:true});});
+ if(pdfPopup?.closed)throw Error('A janela de PDF foi fechada.');
+ notice.textContent=pdfPopup?'':'Escolha «Guardar como PDF» na janela de impressão, com escala 100%, sem cabeçalhos nem rodapés.';
+ if(pdfPopup)printWindow.addEventListener('afterprint',()=>{if(!pdfPopup.closed)pdfPopup.close();},{once:true});
+ printWindow.focus();printWindow.print();
+ }catch(error){if(pdfPopup&&!pdfPopup.closed)pdfPopup.close();notice.textContent='Não foi possível preparar o PDF. '+error.message}
  finally{button.disabled=false}
 };
 
