@@ -4,8 +4,8 @@
     {
       "editionId": "2026-12",
       "file": "drafts/323032362d3132.json",
-      "signature": "c516cb7c67c92383cee6dd13e3efe778f76e866ca983245c355bee6972ed055c",
-      "updatedAt": "2026-12-01T14:19:09.171Z",
+      "signature": "190d72afe82cd1e8034ea27373f50312645a1a8f6635f29aa30239184111a1dc",
+      "updatedAt": "2026-12-01T16:17:35.411Z",
       "assets": [
         "reviews/assets/043e7b923927b46b15935e18f78c73c4e0c3f52862d0114155ab9628a2f551cd.jpg",
         "reviews/assets/0613434b30cb681de9a1e0d2b8caeeba51846b18c0198a97ab3e272007e44c18.webp",
@@ -14,16 +14,25 @@
         "reviews/assets/38543767e5a0d360f91b925ee777ecf8ac348ff5b71e415d83761e3b2d90a3d1.webp",
         "reviews/assets/3f69c79f0f91ba59cb8ddd28799b81ca84acfa178ca78ead4cac0e969996d001.jpg",
         "reviews/assets/5211e95662312924219feb6b191bbb87f059e300d6948313bbf35d630b81dc07.webp",
+        "reviews/assets/55f53e836cb6f12195367897a8479eda83a068d3339a865b3973fa43ceaec9d4.webp",
+        "reviews/assets/56d85fbb540f5ab2709a229da29a5136fe9c9aa86c26ec1002c43b5ae29016c4.jpg",
         "reviews/assets/5bb9bfb227de4e6562a3147948cb9ef15c0c62eb11fee7f14114462e14abf143.jpg",
         "reviews/assets/60e0112a7d23c6f7711e0005098957d950fea529996b70fc19fbbd5ebb4abe83.webp",
         "reviews/assets/66fcdbab50f87c2026df3917ca02a8e6db23a169b3bdac10bb8163ecc1e41fff.webp",
+        "reviews/assets/757a2c2e65b1499fd90b6be3409ea0b739b6bb36067f0b1173b182c08c246ca8.webp",
         "reviews/assets/8068e23f2971522b618c3e2afe791c4890ec542c04166f902ebb44858f44c0f9.webp",
         "reviews/assets/907085a9ca66aeaddef09d4ef8cc07a50d166995207e62dff436c551abceca8b.webp",
+        "reviews/assets/987cb5811657cd0985631ea3779f6a71b4a9b80ae69d5e31fefd1c86ce66b706.jpg",
+        "reviews/assets/a7dae4e4234120f4fb4248658c12f0145614bdff8053badf7ffe242735b7391d.webp",
         "reviews/assets/c70e6a7088fa746c8d1fa43e302bd16fa93b6e7a4b93159411bfc25c1b540c63.jpg",
+        "reviews/assets/d5eb4bd22dc213e14ab2d34dde421303b81e66684d28cd9f0df66294f8295932.webp",
+        "reviews/assets/d92b6e189cd7f9ee41c270087f6e823cab8db76e3ab092e5fc2917b59eb0e5d2.webp",
         "reviews/assets/d9fb7c921fdcf068923233e36aec2abd1097b8f26e7287cc6d859826d031cf3b.webp",
-        "reviews/assets/e139925402f56a2371563ddf2decdb31924504cdae3baa31044aac750dd0b209.webp"
+        "reviews/assets/dc7750ad784e1c7e86e0734f008dcd1d208c72756ec579dba66693d4bf23a58b.webp",
+        "reviews/assets/e139925402f56a2371563ddf2decdb31924504cdae3baa31044aac750dd0b209.webp",
+        "reviews/assets/f0080bcb2ca526caa5efa02f2ee8ed4f1cfbe82807eb654b311433a1787b628b.webp"
       ],
-      "revision": "e0ac6c20e3c89a3330e0bc530a2a4e0ed3a09456"
+      "revision": "54562ffbc2ce96655c1c7ef565d00246d2b44ee8"
     }
   ]
 }
