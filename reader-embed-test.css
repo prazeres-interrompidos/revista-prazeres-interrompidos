@@ -34,3 +34,6 @@ body.embedded-reader.touch-reader.immersive #bookWrap{max-width:min(100%,calc((1
  body.embedded-reader.touch-reader #bookWrap{max-width:min(100%,360px)}
  body.embedded-reader.immersive>main{height:570px}
 }
+
+body.embedded-reader>header nav .reader-admin{display:inline-flex;align-items:center;min-height:44px;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+@media(max-width:420px){body.embedded-reader>header nav{gap:6px;font-size:12px}body.embedded-reader>header nav button{padding-left:2px;padding-right:2px}}
