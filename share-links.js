@@ -16,5 +16,22 @@ async function resolve(id,fetcher=root.fetch){
  if(!response.ok)throw notReady();
  return fromManifest(id,await response.json());
 }
-root.RevistaShareLinks={fromManifest,resolve};
+
+async function copyLink(input){
+ const doc=input.ownerDocument,previous=doc.activeElement;
+ input.focus({preventScroll:true});
+ input.select();
+ input.setSelectionRange(0,input.value.length);
+ let copied=false;
+ // Copy during the click: embedded readers may lack clipboard-write delegation.
+ try{copied=doc.execCommand('copy')===true;}catch{}
+ if(!copied){
+  const clipboard=doc.defaultView?.navigator?.clipboard;
+  if(!clipboard?.writeText)throw Error('A cópia automática não está disponível.');
+  await clipboard.writeText(input.value);
+ }
+ input.setSelectionRange(0,0);
+ if(previous&&previous!==input)previous.focus({preventScroll:true});
+}
+root.RevistaShareLinks={fromManifest,resolve,copyLink};
 })(typeof window==='undefined'?globalThis:window);
