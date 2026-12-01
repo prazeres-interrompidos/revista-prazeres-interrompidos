@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Teste do leitor incorporado · Prazeres Interrompidos</title>
+<style>
+:root{font:16px/1.5 Arial,sans-serif;color:#292522;background:#e9e6df}*{box-sizing:border-box}body{margin:0}header{padding:18px 24px;background:#fff;border-bottom:1px solid #c8c0b9}h1{font:26px/1.2 Georgia,serif;color:#532b35;margin:0 0 6px}p{margin:0 0 12px}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button,a{font:inherit}button{padding:8px 14px;min-height:44px;background:white;color:#532b35;border:1px solid #947b80;border-radius:6px;cursor:pointer}button[aria-pressed=true]{background:#532b35;color:white}a{color:#532b35;text-underline-offset:3px}label{display:flex;align-items:center;gap:7px;margin-left:8px}.status{margin:10px 0 0;color:#57504b;font-size:14px}.stage{padding:20px;overflow:auto}iframe{display:block;width:var(--frame-width,1200px);max-width:100%;height:var(--frame-height,800px);margin:0 auto;border:1px solid #aaa09b;background:#e9e6df;box-shadow:0 8px 28px #29252225}.note{max-width:1050px;margin:0 auto;padding:0 24px 24px;font-size:14px}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #277e77;outline-offset:3px}@media(max-width:600px){header{padding:14px}h1{font-size:23px}.stage{padding:12px}label{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>Teste do leitor incorporado</h1>
+<p>Escolhe uma dimensão e experimenta folhear, ampliar, ouvir os áudios e guardar em PDF.</p>
+<div class="toolbar" aria-label="Dimensões de teste">
+<button type="button" data-width="1200" data-height="800" aria-pressed="true">Computador</button>
+<button type="button" data-width="768" data-height="900" aria-pressed="false">Intermédio</button>
+<button type="button" data-width="390" data-height="780" aria-pressed="false">Telemóvel</button>
+<button type="button" data-width="1100" data-height="520" aria-pressed="false">Janela baixa</button>
+<label><input id="adapted-view" type="checkbox" checked>Vista adaptada</label>
+<label><input id="allow-fullscreen" type="checkbox">Permitir ecrã completo</label>
+<a href="https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/?teste=incorporacao#edicao=2026-11&amp;pagina=1" target="_blank" rel="noopener noreferrer">Abrir leitor separado</a>
+</div>
+<p class="status" id="frame-status" role="status">Computador · 1200 × 800</p>
+</header>
+<main class="stage">
+<iframe id="reader-test" title="Revista do Podcast — teste incorporado" src="leitor-incorporado-teste.html#edicao=2026-11&amp;pagina=1" sandbox="allow-scripts allow-popups allow-forms allow-same-origin allow-popups-to-escape-sandbox allow-downloads allow-storage-access-by-user-activation" allow="fullscreen 'none'"></iframe>
+</main>
+<p class="note">Este ensaio reproduz diferentes dimensões de incorporação. A confirmação final deve ser feita numa página de teste do Google Sites, sobretudo para o ecrã completo, o PDF e os gestos no telemóvel.</p>
+<script>
+(function(){
+'use strict';
+const frame=document.getElementById('reader-test'),status=document.getElementById('frame-status');
+for(const button of document.querySelectorAll('button[data-width]'))button.addEventListener('click',()=>{
+ document.querySelectorAll('button[data-width]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+ frame.style.setProperty('--frame-width',button.dataset.width+'px');frame.style.setProperty('--frame-height',button.dataset.height+'px');
+ status.textContent=button.textContent+' · '+button.dataset.width+' × '+button.dataset.height;
+ frame.src=frame.src;
+});
+document.getElementById('adapted-view').addEventListener('change',event=>{frame.src=event.target.checked?'leitor-incorporado-teste.html#edicao=2026-11&pagina=1':'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/?teste=incorporacao#edicao=2026-11&pagina=1';});
+document.getElementById('allow-fullscreen').addEventListener('change',event=>{frame.allow=event.target.checked?'fullscreen':'fullscreen \'none\'';frame.src=frame.src;});
+})();
+</script>
+</body>
+</html>
