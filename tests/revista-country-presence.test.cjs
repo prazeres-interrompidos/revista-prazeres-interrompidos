@@ -16,3 +16,15 @@ test('só o leitor publicado carrega o beacon oficial; SPA e ações de leitura 
 test('pré-visualizações, outros locais, GPC e Do Not Track não fazem pedidos',async()=>{for(const options of [{url:'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/?preview=2026-11'},{url:'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/?code=secret'},{url:'https://preview.test/'},{url:'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/editor.html'},{gpc:true},{dnt:'1'}]){const r=await run(options);assert.equal(r.requests.length,0);assert.equal(r.scripts.length,0);}});
 
 test('o diagnóstico distingue carregamento de falha sem enviar eventos adicionais',async()=>{const r=await run();const beacon=r.scripts[0];assert.equal(beacon.attributes['data-revista-country-presence'],'loading');beacon.listeners.load();assert.equal(beacon.attributes['data-revista-country-presence'],'loaded');beacon.listeners.error();assert.equal(beacon.attributes['data-revista-country-presence'],'error');assert.equal(r.requests.length,1);});
+
+test('a edição atual e a sua janela usam a ligação existente; os ensaios não recolhem países',async()=>{
+ for(const url of [
+ 'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/edicao-atual.html',
+ 'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/edicao-atual.html?janela=1'
+ ])assert.equal((await run({url})).scripts.length,1);
+ for(const url of [
+ 'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/edicao-atual.html?ensaio=layout',
+ 'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/edicao-atual.html?preview=2026-12',
+ 'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/leitor-incorporado-teste.html'
+ ])assert.equal((await run({url})).requests.length,0);
+});

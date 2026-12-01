@@ -109,7 +109,10 @@ async function openPublishedEdition(id,entries,resetPage=false){
   editionLoadBusy=true;
   try{
     const catalog=entries||await RevistaEditions.catalog();
-    const selected=catalog.find(entry=>entry.id===id)||catalog[0];
+    const currentMode=document.body.dataset.editionMode==='current';
+    if(!id&&currentMode)id=window.RevistaNavigation?.requestedEdition()||id;
+    const fallback=currentMode?RevistaPublication.latestReadable(catalog):catalog[0];
+    const selected=catalog.find(entry=>entry.id===id)||fallback;
     if(!selected){
       if(flip){flip.destroy();flip=null}
       editions=[];
@@ -129,6 +132,8 @@ async function openPublishedEdition(id,entries,resetPage=false){
     await window.RevistaGIFs?.preload(content.bookGifs||[]);
     loadEdition(selected.id);
     loadedRevision=selected.revision;
+    document.body.dataset.loadedEdition=selected.id;
+    if(currentMode&&id)window.RevistaNavigation?.remember(selected.id);
     return true;
   }catch{
     $('#hint').textContent='Não foi possível carregar a edição. Tente voltar a abrir a revista.';

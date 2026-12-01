@@ -3,8 +3,10 @@
 'use strict';
 if(!root||!root.document)return;
 const doc=root.document,location=root.location,query=new URLSearchParams(location.search);
-if(location.origin!=='https://prazeres-interrompidos.github.io'||!/^\/revista-prazeres-interrompidos\/(?:index\.html)?$/.test(location.pathname))return;
-if([...query.keys()].some(key=>!['edicao','pagina'].includes(key)))return;
+const currentReader=location.pathname==='/revista-prazeres-interrompidos/edicao-atual.html';
+if(location.origin!=='https://prazeres-interrompidos.github.io'||(!currentReader&&!/^\/revista-prazeres-interrompidos\/(?:index\.html)?$/.test(location.pathname)))return;
+const allowedKeys=currentReader?['edicao','pagina','janela']:['edicao','pagina'];
+if([...query.keys()].some(key=>!allowedKeys.includes(key)))return;
 if(root.navigator?.globalPrivacyControl===true||root.navigator?.doNotTrack==='1')return;
 if(doc.querySelector('script[data-revista-country-presence]'))return;
 root.fetch('revista-country-presence.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(response=>response.ok?response.json():null).then(config=>{
