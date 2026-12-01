@@ -1,0 +1,62 @@
+name: Preparar capas para partilha
+on:
+  push:
+    branches: [main]
+    paths:
+      - catalog.json
+      - covers/**
+      - automation/generate-share-pages.cjs
+      - tests/share-previews.test.cjs
+      - .github/workflows/share-previews.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: revista-share-previews
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Preparar e testar as pré-visualizações
+        env:
+          PI_SHARE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pi-share" --no-save sharp@0.34.5
+          export PI_SHARE_SHARP="$RUNNER_TEMP/pi-share/node_modules/sharp"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          published=false
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -B share-preview-build origin/main
+            node --test tests/*.test.cjs
+            node automation/generate-share-pages.cjs
+            git add -- partilhas
+            if git diff --cached --quiet; then
+              echo "As capas e ligações já estão atualizadas."
+              exit 0
+            fi
+            git commit -m "Atualizar capas e ligações de partilha da revista"
+            if git push origin HEAD:main; then
+              published=true
+              break
+            fi
+          done
+          if [ "$published" != true ]; then
+            echo "O repositório mudou durante a geração; repetir a preparação."
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          const response=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+'/pages/builds',{
+            method:'POST',
+            headers:{Authorization:'Bearer '+process.env.PI_SHARE_GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'}
+          });
+          if(!response.ok)throw Error('Não foi possível pedir a publicação das capas: HTTP '+response.status+' '+await response.text());
+          console.log('Publicação das capas e ligações pedida.');
+          NODE
