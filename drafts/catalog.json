@@ -4,8 +4,8 @@
     {
       "editionId": "2026-12",
       "file": "drafts/323032362d3132.json",
-      "signature": "b54c9e19fd24c734bc785a1a413df3c92835a3c41e1245e93d7d1833f419a855",
-      "updatedAt": "2026-12-01T19:17:17.800Z",
+      "signature": "6b9cc5aaf8ba25439f837828d21f6ca101614cabf39e3511b971461a47604e02",
+      "updatedAt": "2026-12-01T19:24:42.264Z",
       "assets": [
         "reviews/assets/043e7b923927b46b15935e18f78c73c4e0c3f52862d0114155ab9628a2f551cd.jpg",
         "reviews/assets/0613434b30cb681de9a1e0d2b8caeeba51846b18c0198a97ab3e272007e44c18.webp",
@@ -32,9 +32,10 @@
         "reviews/assets/d9fb7c921fdcf068923233e36aec2abd1097b8f26e7287cc6d859826d031cf3b.webp",
         "reviews/assets/dc7750ad784e1c7e86e0734f008dcd1d208c72756ec579dba66693d4bf23a58b.webp",
         "reviews/assets/e139925402f56a2371563ddf2decdb31924504cdae3baa31044aac750dd0b209.webp",
-        "reviews/assets/f0080bcb2ca526caa5efa02f2ee8ed4f1cfbe82807eb654b311433a1787b628b.webp"
+        "reviews/assets/f0080bcb2ca526caa5efa02f2ee8ed4f1cfbe82807eb654b311433a1787b628b.webp",
+        "reviews/assets/f1fd0ef7ceacc8e183a1fe32fa0c66e191ebd0c478ee2497a9c2c8edbc9dcd4d.webp"
       ],
-      "revision": "7c2095d93e5fecfd0f1a0b7701c9a1e451557eb1"
+      "revision": "868f51bb1bf9104ea64b6113a04b551fb91c5b53"
     }
   ]
 }
