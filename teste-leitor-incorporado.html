@@ -32,14 +32,15 @@
 (function(){
 'use strict';
 const frame=document.getElementById('reader-test'),status=document.getElementById('frame-status');
+function reloadReader(){const url=new URL(frame.src,location.href);url.searchParams.set('ensaio',Date.now().toString(36));frame.src=url.href;}
 for(const button of document.querySelectorAll('button[data-width]'))button.addEventListener('click',()=>{
  document.querySelectorAll('button[data-width]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
  frame.style.setProperty('--frame-width',button.dataset.width+'px');frame.style.setProperty('--frame-height',button.dataset.height+'px');
  status.textContent=button.textContent+' · '+button.dataset.width+' × '+button.dataset.height;
- frame.src=frame.src;
+ reloadReader();
 });
 document.getElementById('adapted-view').addEventListener('change',event=>{frame.src=event.target.checked?'leitor-incorporado-teste.html#edicao=2026-11&pagina=1':'https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/?teste=incorporacao#edicao=2026-11&pagina=1';});
-document.getElementById('allow-fullscreen').addEventListener('change',event=>{frame.allow=event.target.checked?'fullscreen':'fullscreen \'none\'';frame.src=frame.src;});
+document.getElementById('allow-fullscreen').addEventListener('change',event=>{frame.allow=event.target.checked?'fullscreen':'fullscreen \'none\'';reloadReader();});
 })();
 </script>
 </body>
