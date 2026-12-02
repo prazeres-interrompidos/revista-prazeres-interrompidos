@@ -5,6 +5,17 @@ const version=1;
 const backgrounds=[['none','Sem fundo'],['book-tree','Árvore de livros'],['book-silhouette','Árvore de livros em silhueta'],['stars','Estrelas'],['pine','Ramos de pinheiro'],['lights','Luzes de Natal']];
 const symbols=[['none','Sem símbolo'],['book-star','Livro com estrela'],['holly','Azevinho'],['star','Estrela de Natal'],['book-tree','Árvore de livros'],['ornament','Bola com livro'],['bell','Sino']];
 const palettes={original:['#315346','#a04443','#bd944f','#f0dfb8'],gold:['#ae8136','#c49b58','#9c7027','#f4e4c4'],green:['#315346','#557761','#8c9b64','#e1e9d8'],white:['#ffffff','#ffffff','#ffffff','#e5e9e7']};
+const assetKey=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9_-]{0,80}$/.test(value);
+function asset(value){
+ if(!value||typeof value!=='object'||!assetKey(value.id)||typeof value.image!=='string'||value.image.length>1600000)return null;
+ const image=value.image;
+ if(!/^data:image\/(?:svg\+xml|png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image)&&!/^https:\/\/prazeres-interrompidos\.github\.io\/revista-prazeres-interrompidos\/reviews\/assets\/[a-f0-9]{64}\.(?:png|jpg|webp)$/.test(image))return null;
+ return {id:value.id,label:String(value.label||'Enfeite carregado').slice(0,100),image,origin:value.origin==='catalog'?'catalog':'upload',source:typeof value.source==='string'&&/^https:\/\//.test(value.source)?value.source.slice(0,400):'',license:String(value.license||'').slice(0,80)};
+}
+function assets(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))return {};
+ const result={};for(const [id,item] of Object.entries(value).slice(0,100)){const valid=asset(item);if(valid&&valid.id===id)result[id]=valid;}return result;
+}
 function eligible(edition){
  const match=String(edition?.id||'').match(/^\d{4}-(0[1-9]|1[0-2])$/);
  if(match)return match[1]==='12';
@@ -28,14 +39,19 @@ function pageNumbers(value){
 function normalize(saved){
  const s=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
  const pages=value=>{try{return pageNumbers(value)}catch{return []}};
- return {version,enabled:s.enabled===true,background:choice(s.background,backgrounds.map(x=>x[0]),'book-tree'),backgroundScope:choice(s.backgroundScope,['opening','all','custom'],'opening'),backgroundPages:pages(s.backgroundPages),backgroundPosition:choice(s.backgroundPosition,['center','bottom'],'center'),backgroundSize:number(s.backgroundSize,40,120,90),backgroundOpacity:number(s.backgroundOpacity,0,45,14),symbol:choice(s.symbol,symbols.map(x=>x[0]),'book-star'),symbolScope:choice(s.symbolScope,['all','custom'],'all'),symbolPages:pages(s.symbolPages),symbolSize:number(s.symbolSize,18,44,28),symbolOpacity:number(s.symbolOpacity,0,100,85),color:choice(s.color,Object.keys(palettes),'original'),excludedPages:pages(s.excludedPages)};
+ const stored=assets(s.assets),keys=Object.keys(stored).map(id=>'asset:'+id);
+ return {version,enabled:s.enabled===true,assets:stored,background:choice(s.background,[...backgrounds.map(x=>x[0]),...keys],'book-tree'),backgroundScope:choice(s.backgroundScope,['opening','all','custom'],'opening'),backgroundPages:pages(s.backgroundPages),backgroundPosition:choice(s.backgroundPosition,['center','bottom'],'center'),backgroundSize:number(s.backgroundSize,40,120,90),backgroundOpacity:number(s.backgroundOpacity,0,45,14),symbol:choice(s.symbol,[...symbols.map(x=>x[0]),...keys],'book-star'),symbolScope:choice(s.symbolScope,['all','custom'],'all'),symbolPages:pages(s.symbolPages),symbolSize:number(s.symbolSize,18,64,28),symbolOpacity:number(s.symbolOpacity,0,100,85),symbolPosition:choice(s.symbolPosition,['top-right','top-left','bottom-right','bottom-left'],'top-right'),color:choice(s.color,Object.keys(palettes),'original'),excludedPages:pages(s.excludedPages)};
 }
 const star=(x,y,r,color)=>'<path d="M0 -10 2.8 -3 10 0 2.8 3 0 10 -2.8 3 -10 0 -2.8 -3Z" transform="translate('+x+' '+y+') scale('+r/10+')" fill="'+color+'"/>';
 function bookTree(p,silhouette=false){
  const books=[[-38,26,76,-4,0],[-46,36,92,3,1],[-59,48,118,-3,0],[-68,61,136,3,2],[-82,75,164,-2,1],[-95,90,190,2,0],[-107,107,214,-2,1],[-119,126,238,2,0]];
  return '<g transform="translate(160 52)">'+star(0,0,17,p[2])+books.map(([x,y,w,rotation,c],i)=>'<g transform="rotate('+rotation+' 0 '+y+')"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(10+i)+'" rx="3" fill="'+p[silhouette?0:c]+'"/>'+(silhouette?'':'<path d="M'+(x+10)+' '+(y+4)+'H'+(x+w-5)+'v'+(4+i)+'H'+(x+10)+'Z" fill="'+p[3]+'"/><path d="M'+(x+6)+' '+(y+2)+'v'+(6+i)+'" stroke="'+p[2]+'" stroke-width="1.5"/>')+'</g>').join('')+'<path d="M-22 150H22V172H-22Z" fill="'+p[0]+'"/>'+(silhouette?'':'<path d="M-30 47Q55 61-53 88T70 122" fill="none" stroke="'+p[2]+'" stroke-width="2" stroke-dasharray="2 7"/>')+'</g>';
 }
-function drawing(kind,color='original'){
+function drawing(kind,color='original',stored={}){
+ if(typeof kind==='string'&&kind.startsWith('asset:')){
+  const image=asset(stored[kind.slice(6)]);if(!image)return '';
+  return '<img class="christmas-asset christmas-color-'+choice(color,Object.keys(palettes),'original')+'" src="'+image.image+'" alt="" decoding="sync">';
+ }
  const p=palettes[choice(color,Object.keys(palettes),'original')];
  let body='',view='0 0 64 64';
  if(kind==='book-tree'||kind==='book-silhouette'){view='0 0 320 240';body=bookTree(p,kind==='book-silhouette');}
@@ -63,8 +79,8 @@ function markup(edition,page,index,total){
  let html='';
  const background=s.background!=='none'&&(s.backgroundScope==='all'||s.backgroundScope==='opening'&&index===1||s.backgroundScope==='custom'&&s.backgroundPages.includes(n));
  const symbol=s.symbol!=='none'&&(s.symbolScope==='all'||s.symbolPages.includes(n));
- if(background)html+='<span class="christmas-background christmas-background-'+s.backgroundPosition+'" aria-hidden="true" style="--christmas-background-size:'+s.backgroundSize+'%;opacity:'+s.backgroundOpacity/100+'">'+drawing(s.background,s.color)+'</span>';
- if(symbol)html+='<span class="christmas-symbol" aria-hidden="true" style="width:'+s.symbolSize+'px;height:'+s.symbolSize+'px;opacity:'+s.symbolOpacity/100+'">'+drawing(s.symbol,s.color)+'</span>';
+ if(background)html+='<span class="christmas-background christmas-background-'+s.backgroundPosition+'" aria-hidden="true" style="--christmas-background-size:'+s.backgroundSize+'%;opacity:'+s.backgroundOpacity/100+'">'+drawing(s.background,s.color,s.assets)+'</span>';
+ if(symbol)html+='<span class="christmas-symbol christmas-symbol-'+s.symbolPosition+'" aria-hidden="true" style="width:'+s.symbolSize+'px;height:'+s.symbolSize+'px;opacity:'+s.symbolOpacity/100+'">'+drawing(s.symbol,s.color,s.assets)+'</span>';
  return html;
 }
 function apply(edition,pages){
@@ -76,5 +92,5 @@ function reading(container,edition,page,index,total){
  container.classList.toggle('christmas-reading',!!decoration);
  if(decoration)container.insertAdjacentHTML('beforeend',decoration);
 }
-root.RevistaChristmas={version,eligible,normalize,pageNumbers,backgrounds,symbols,drawing,markup,apply,reading};
+root.RevistaChristmas={version,eligible,normalize,pageNumbers,backgrounds,symbols,drawing,markup,apply,reading,asset};
 })(typeof window==='undefined'?globalThis:window);
