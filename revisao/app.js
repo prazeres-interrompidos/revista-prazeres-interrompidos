@@ -116,7 +116,7 @@ async function openPublishedEdition(id,entries,resetPage=false){
     return false;
   }finally{editionLoadBusy=false}
 }
-function loadEdition(id){window.RevistaTrailers?.stop();window.RevistaGIFs?.stop();edition=editions.find(e=>e.id===id)||editions.find(e=>draftPreview||RevistaPublication.isVisible(e))||editions[0];updateEditionColor(edition);pages=[];starts=[];newsStart=-1;newsIndex=[];contentsEntries=[];readerArticles=[...(edition.articles||[]),...(edition.extraArticles||[])];$('#editionLabel').textContent=`N.º ${edition.number} · ${edition.month}`;$('.demo').textContent=edition.demo?'EDIÇÃO EXPERIMENTAL':'EDIÇÃO MENSAL';
+function loadEdition(id,artLayoutRequest){window.RevistaTrailers?.stop();window.RevistaGIFs?.stop();edition=editions.find(e=>e.id===id)||editions.find(e=>draftPreview||RevistaPublication.isVisible(e))||editions[0];updateEditionColor(edition);pages=[];starts=[];newsStart=-1;newsIndex=[];contentsEntries=[];readerArticles=[...(edition.articles||[]),...(edition.extraArticles||[])];$('#editionLabel').textContent=`N.º ${edition.number} · ${edition.month}`;$('.demo').textContent=edition.demo?'EDIÇÃO EXPERIMENTAL':'EDIÇÃO MENSAL';
 if(!draftPreview&&!RevistaPublication.isReadable(edition)){showPublicationPreview();return}document.body.classList.remove('publication-preview');$('#contents').disabled=false;
 // Keep the first published edition's original framing.
 const coverFit=edition.id==='2026-10'?'contain':'fill';
@@ -166,13 +166,14 @@ for(let j=newsFirstPage;j<pages.length;j++)pages[j].news=n;
 });}
 
 const lastPageImage=edition.lastPageImage&&safeImage(edition.lastPageImage);
-if((pages.length+(window.RevistaArtPages?.entries(edition).length||0)+Number(Boolean(lastPageImage)))%2===0)page(`<div class="eyebrow">FIM DAS LEITURAS</div><h2>Até à próxima<br>edição.</h2><p>A leitura continua no próximo número.</p>`);
+if((pages.length+(window.RevistaArtPages?.count(edition)||0)+Number(Boolean(lastPageImage)))%2===0)page(`<div class="eyebrow">FIM DAS LEITURAS</div><h2>Até à próxima<br>edição.</h2><p>A leitura continua no próximo número.</p>`);
 if(lastPageImage){
   const link=/^https?:\/\//i.test(edition.lastPageLink||'')?safeURL(edition.lastPageLink):'';
   page(lastPageMarkup(lastPageImage,link),'poster-page');
   Object.assign(pages[pages.length-1],{lastPageImage,lastPageLink:link});
 }
 if(edition.backCover)page(`<img class="${coverClass}" src="${esc(safeImage(edition.backCover))}" alt="Contracapa da revista" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${coverFit};object-position:center;background:var(--paper)">`,'uploaded-back-cover');else page(`<div class="eyebrow">PRAZERES INTERROMPIDOS</div><div class="cover-art"><span>pi</span></div><h2>O prazer<br>de continuar<br>a ler.</h2><p>Projeto Internacional de Promoção da Leitura,<br>dos Livros e dos Escritores</p><p>Publicação mensal · ${esc(edition.month)}</p><p>${edition.demo?'Edição experimental<br>Conteúdos exclusivamente demonstrativos.':''}</p><a href="https://www.prazeresinterrompidos.pt" target="_blank" rel="noopener" style="font-size:11px">www.prazeresinterrompidos.pt ↗</a>`,'cover generated-back-cover');
+if(new URLSearchParams(location.search).get('artLayout')==='1'&&window.parent!==window){window.parent.postMessage({type:'pi-art-layout',editionId:edition.id,requestId:artLayoutRequest,layouts:RevistaArtPages.layouts(edition,pages)},location.origin);return;}
 const artPageMap=window.RevistaArtPages?.insert(edition,pages);
 const remapPage=index=>artPageMap?.get(index)??index;
 starts=starts.map(remapPage);if(newsStart>=0)newsStart=remapPage(newsStart);if(trailerStart>=0)trailerStart=remapPage(trailerStart);

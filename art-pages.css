@@ -11,3 +11,5 @@
 .art-editor-actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
 #artPagesSettings .art-help{font:14px/1.5 Arial,sans-serif;letter-spacing:normal;text-transform:none}
 #artPagesSettings [role=status]{font:14px/1.5 Arial,sans-serif}
+
+.art-image-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}.art-image-pair>fieldset{min-width:0;margin:12px 0;padding:16px}
