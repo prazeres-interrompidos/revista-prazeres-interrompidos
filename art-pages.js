@@ -10,12 +10,13 @@ function image(value){
 const number=(value,min,max,fallback)=>Number.isFinite(Number(value))?Math.min(max,Math.max(min,Number(value))):fallback;
 function normalize(value){
  if(!value||typeof value!=='object'||Array.isArray(value))return null;
- return {id:typeof value.id==='string'?value.id:'',title:typeof value.title==='string'?value.title:'',image:image(value.image),page:Math.round(number(value.page,2,100000,3)),x:number(value.x,0,100,50),y:number(value.y,0,100,50),background:/^#[a-f0-9]{6}$/i.test(value.background||'')?value.background:'#ffffff'};
+ return {id:typeof value.id==='string'?value.id:'',title:typeof value.title==='string'?value.title:'',image:image(value.image),page:Math.round(number(value.page,2,100000,3)),fit:value.fit==='cover'?'cover':'contain',size:number(value.size,10,100,100),x:number(value.x,0,100,50),y:number(value.y,0,100,50),background:/^#[a-f0-9]{6}$/i.test(value.background||'')?value.background:'#ffffff'};
 }
 function entries(edition){return (Array.isArray(edition?.artPages)?edition.artPages:[]).map(normalize).filter(item=>item?.image);}
 function markup(item,reading=false){
  const art=normalize(item);if(!art?.image)return '';
- return '<img class="art-page-image'+(reading?' art-page-reading':'')+'" src="'+esc(art.image)+'" alt="'+esc(art.title||'Página artística')+'" style="object-position:'+art.x+'% '+art.y+'%;background:'+art.background+'">';
+ const left=(100-art.size)*art.x/100,top=(100-art.size)*art.y/100;
+ return '<div class="art-page-canvas'+(reading?' art-page-reading':'')+'" style="background:'+art.background+'"><img class="art-page-image" src="'+esc(art.image)+'" alt="'+esc(art.title||'Página artística')+'" style="width:'+art.size+'%;height:'+art.size+'%;left:'+left+'%;top:'+top+'%;object-fit:'+art.fit+';object-position:'+art.x+'% '+art.y+'%"></div>';
 }
 function insert(edition,pages){
  const original=pages.slice(),ordered=entries(edition).map((art,order)=>({art,order})).sort((a,b)=>a.art.page-b.art.page||a.order-b.order);
