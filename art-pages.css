@@ -1,0 +1,12 @@
+/* Artwork fills the sheet in the reader, preview and PDF. */
+.page.art-page{border:0!important;background:#fff;overflow:hidden}
+.art-page .page-inner{padding:0!important;overflow:hidden;background:#fff}
+.art-page .folio{display:none!important}
+.art-page-image{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+.art-page-reading{position:relative;inset:auto;width:100%;height:auto;max-height:none}
+#artPagesSettings .art-editor-card{margin:18px 0;padding:16px;border:1px solid #cbb8ad;border-radius:6px}
+#artPagesSettings summary{font:18px/1.4 Georgia,serif;cursor:pointer}
+.art-editor-preview{position:relative;width:min(230px,100%);aspect-ratio:460/640;overflow:hidden;margin:16px 0;background:#fff}
+.art-editor-actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+#artPagesSettings .art-help{font:14px/1.5 Arial,sans-serif;letter-spacing:normal;text-transform:none}
+#artPagesSettings [role=status]{font:14px/1.5 Arial,sans-serif}

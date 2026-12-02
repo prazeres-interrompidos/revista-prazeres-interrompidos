@@ -1,7 +1,7 @@
 /* Decorations belong to an edition, never to the date on the reader's clock. */
 (function(root){
 'use strict';
-const version=1;
+const version=2;
 const backgrounds=[['none','Sem fundo'],['book-tree','Árvore de livros'],['book-silhouette','Árvore de livros em silhueta'],['stars','Estrelas'],['pine','Ramos de pinheiro'],['lights','Luzes de Natal']];
 const symbols=[['none','Sem símbolo'],['book-star','Livro com estrela'],['holly','Azevinho'],['star','Estrela de Natal'],['book-tree','Árvore de livros'],['ornament','Bola com livro'],['bell','Sino']];
 const palettes={original:['#315346','#a04443','#bd944f','#f0dfb8'],gold:['#ae8136','#c49b58','#9c7027','#f4e4c4'],green:['#315346','#557761','#8c9b64','#e1e9d8'],white:['#ffffff','#ffffff','#ffffff','#e5e9e7']};
@@ -40,7 +40,12 @@ function normalize(saved){
  const s=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
  const pages=value=>{try{return pageNumbers(value)}catch{return []}};
  const stored=assets(s.assets),keys=Object.keys(stored).map(id=>'asset:'+id);
- return {version,enabled:s.enabled===true,assets:stored,background:choice(s.background,[...backgrounds.map(x=>x[0]),...keys],'book-tree'),backgroundScope:choice(s.backgroundScope,['opening','all','custom'],'opening'),backgroundPages:pages(s.backgroundPages),backgroundPosition:choice(s.backgroundPosition,['center','bottom'],'center'),backgroundSize:number(s.backgroundSize,40,120,90),backgroundOpacity:number(s.backgroundOpacity,0,45,14),symbol:choice(s.symbol,[...symbols.map(x=>x[0]),...keys],'book-star'),symbolScope:choice(s.symbolScope,['all','custom'],'all'),symbolPages:pages(s.symbolPages),symbolSize:number(s.symbolSize,18,64,28),symbolOpacity:number(s.symbolOpacity,0,100,85),symbolPosition:choice(s.symbolPosition,['top-right','top-left','bottom-right','bottom-left'],'top-right'),color:choice(s.color,Object.keys(palettes),'original'),excludedPages:pages(s.excludedPages)};
+ return {version,enabled:s.enabled===true,assets:stored,background:choice(s.background,[...backgrounds.map(x=>x[0]),...keys],s.version===1?'book-tree':'none'),backgroundScope:choice(s.backgroundScope,['opening','all','custom'],'opening'),backgroundPages:pages(s.backgroundPages),backgroundPosition:choice(s.backgroundPosition,['center','bottom'],'center'),backgroundSize:number(s.backgroundSize,40,120,90),backgroundOpacity:number(s.backgroundOpacity,0,45,14),symbol:choice(s.symbol,[...symbols.map(x=>x[0]),...keys],s.version===1?'book-star':'none'),symbolScope:choice(s.symbolScope,['all','custom'],'all'),symbolPages:pages(s.symbolPages),symbolSize:number(s.symbolSize,18,64,28),symbolOpacity:number(s.symbolOpacity,0,100,85),symbolPosition:choice(s.symbolPosition,['top-right','top-left','bottom-right','bottom-left'],'top-right'),color:choice(s.color,Object.keys(palettes),'original'),excludedPages:pages(s.excludedPages)};
+}
+function resetPrevious(edition){
+ if(!eligible(edition)||edition.released===true||!edition.christmas||edition.christmas.version===version)return false;
+ edition.christmas=normalize();
+ return true;
 }
 const star=(x,y,r,color)=>'<path d="M0 -10 2.8 -3 10 0 2.8 3 0 10 -2.8 3 -10 0 -2.8 -3Z" transform="translate('+x+' '+y+') scale('+r/10+')" fill="'+color+'"/>';
 function bookTree(p,silhouette=false){
@@ -72,7 +77,7 @@ function drawing(kind,color='original',stored={}){
  }
  return body?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" aria-hidden="true" focusable="false">'+body+'</svg>':'';
 }
-function interior(page,index,total){return index>0&&index<total-1&&!String(page.cls||'').split(/\s+/).some(c=>['uploaded-cover','uploaded-back-cover','generated-back-cover','last-page-image'].includes(c));}
+function interior(page,index,total){return index>0&&index<total-1&&!String(page.cls||'').split(/\s+/).some(c=>['uploaded-cover','uploaded-back-cover','generated-back-cover','last-page-image','art-page'].includes(c));}
 function markup(edition,page,index,total){
  const s=normalize(edition?.christmas),n=index+1;
  if(!eligible(edition)||!s.enabled||!interior(page,index,total)||s.excludedPages.includes(n))return '';
@@ -92,5 +97,5 @@ function reading(container,edition,page,index,total){
  container.classList.toggle('christmas-reading',!!decoration);
  if(decoration)container.insertAdjacentHTML('beforeend',decoration);
 }
-root.RevistaChristmas={version,eligible,normalize,pageNumbers,backgrounds,symbols,drawing,markup,apply,reading,asset};
+root.RevistaChristmas={version,eligible,normalize,pageNumbers,backgrounds,symbols,drawing,markup,apply,reading,asset,resetPrevious};
 })(typeof window==='undefined'?globalThis:window);
