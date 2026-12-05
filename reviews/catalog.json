@@ -4,8 +4,8 @@
     {
       "editionId": "2026-12",
       "key": "dac05e83b92d25a67e325dc1dc8e1086",
-      "signature": "05050ad7e629f8314196f4b44a3722aea1c516287bd183f33ad5dddc392ce827",
-      "updatedAt": "2026-12-02T20:07:22.729Z",
+      "signature": "4b86c8deba29d3aa90c1e824d328c7fd6bb6a6dd6978bfb5e5f70c3d0f5fcc33",
+      "updatedAt": "2026-12-05T06:28:01.598Z",
       "assets": [
         "reviews/assets/043e7b923927b46b15935e18f78c73c4e0c3f52862d0114155ab9628a2f551cd.jpg",
         "reviews/assets/059866df2bdd3f35c25daad4e8106cae92625370921a44f4c5b291e6ca7332e0.webp",
@@ -42,7 +42,7 @@
         "reviews/assets/f0080bcb2ca526caa5efa02f2ee8ed4f1cfbe82807eb654b311433a1787b628b.webp",
         "reviews/assets/f1fd0ef7ceacc8e183a1fe32fa0c66e191ebd0c478ee2497a9c2c8edbc9dcd4d.webp"
       ],
-      "revision": "353cffedd47a6c10bca57ca0a86ecc3fe67fabfa"
+      "revision": "c4cbefd3a2eafe33a8b714217fce99e3f3978ad1"
     }
   ]
 }
