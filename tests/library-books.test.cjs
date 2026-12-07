@@ -96,7 +96,7 @@ test('amplified cover remains complete and contains no empty metadata labels',()
 });
 test('all reader entry points load the section; publication/review/PDF use the same renderer',()=>{
  for(const file of ['index.html','leitor.html','edicao-atual.html','revisao/index.html']){
-  const html=fs.readFileSync(file,'utf8');assert.match(html,/biblioteca-universal\.js\?v=biblioteca-20261207/,file);
+  const html=fs.readFileSync(file,'utf8');if(file!=='revisao/index.html')assert.match(html,/src="app\.js\?v=biblioteca-20261207"/,file);assert.match(html,/biblioteca-universal\.js\?v=biblioteca-20261207/,file);
  }
  for(const file of ['app.js','revisao/app.js']){
   const app=fs.readFileSync(file,'utf8');
