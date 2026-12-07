@@ -16,9 +16,10 @@ async function check(){
   if(record.status==='published'){const destination=new URL(reviews.base);destination.hash=new URLSearchParams({edicao:record.editionId,pagina:'1'}).toString();location.replace(destination.href);return;}
   if(record.updatedAt===lastUpdate){notice.textContent='Está a consultar a versão de revisão mais recente.';return;}
   window.EDITIONS=[record.edition];window.REVISTA_REVIEW=true;reader.hidden=false;
-  if(!started){await script('revisao/app.js?v=conjunto-20261202');started=true;}
+  if(!started){await script('revisao/app.js?v=biblioteca-20261207');started=true;}
   await window.RevistaFilmCatalog.load();
   await window.RevistaGIFs?.preload(record.edition.bookGifs||[]);
+  await prepareEditionLibrary(record.edition);
   editions=[record.edition];draftPreview=true;loadEdition(record.editionId);
   lastUpdate=record.updatedAt;updated.textContent='Última atualização: '+new Date(record.updatedAt).toLocaleString('pt-PT');
   notice.textContent='Esta edição está em preparação. A ligação acompanha as versões guardadas para revisão.';
