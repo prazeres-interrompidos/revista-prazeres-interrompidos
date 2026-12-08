@@ -110,6 +110,7 @@ const sectionDefinitions=[
   {key:'extraArticles',label:'Episódios Extra'},
   {key:'bookTrailers',label:'Book Trailers'},
   {key:'bookGifs',label:'Book GIFs'},
+  {key:'libraryBooks',label:'Biblioteca Universal'},
   {key:'news',label:'Novidades do Projeto'}
 ];
 // The edition identifier is authoritative. New drafts can use their month field.
