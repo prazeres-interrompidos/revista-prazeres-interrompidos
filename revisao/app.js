@@ -9,8 +9,28 @@ let editions=window.EDITIONS||[], edition, flip, pages=[], starts=[], newsStart=
 try{if(new URLSearchParams(location.search).has('rascunho')&&!new URLSearchParams(location.search).has('preview')){const draft=JSON.parse(sessionStorage.getItem('pi-draft'));if(draft&&Array.isArray(draft.articles)){editions=[draft];draftPreview=true}}}catch{}
 const panel=$('#panel');const openPanel=html=>{$('#panelContent').innerHTML=html;panel.showModal()};$('.close').onclick=()=>panel.close();
 function prose(text){return window.RevistaPoetry.render(text)}
-const textStyles=document.createElement('style');textStyles.textContent='.page.poster-page,.page:is(.uploaded-cover,.uploaded-back-cover):has(img.full-bleed-cover){border:0}.poster-page .page-inner{padding:0}.text-page .page-inner{padding:28px 34px 24px}.text-page .eyebrow{margin-bottom:14px;flex-shrink:0}.text-page h2{margin-bottom:16px;flex-shrink:0}.text-page .text-block{max-height:none;overflow:visible;white-space:normal;flex-shrink:0}.text-block.article-prose p,.article-prose p{font:inherit;line-height:inherit;margin:0 0 .65em;text-align:justify;text-align-last:auto;white-space:normal}.article-prose p:last-child{margin-bottom:0}.text-page .listen,.text-page .note{flex-shrink:0}.text-page .folio{margin-top:auto}';document.head.append(textStyles);
-function articleCredits(a){if(a.libraryBook)return String(a.textAuthor||'').trim()?'<div class="article-credits" style="font:11px/1.5 Arial;margin-top:12px"><strong>Autor do texto:</strong> '+esc(a.textAuthor)+'</div>':'';return '<div class="article-credits" style="font:11px/1.5 Arial;white-space:normal;margin-top:12px;flex-shrink:0">'+[['Título do livro',a.title],['Autor',a.author],['Editora',a.publisher],['Voz do episódio',a.voice],['Rubrica',a.section],['Autor do texto',a.textAuthor]].filter(([,v])=>String(v??'').trim()).map(([label,value])=>'<div><strong>'+label+':</strong> '+esc(value)+'</div>').join('')+'</div>'}
+const textStyles=document.createElement('style');textStyles.textContent='.page.poster-page,.page:is(.uploaded-cover,.uploaded-back-cover):has(img.full-bleed-cover){border:0}.poster-page .page-inner{padding:0}.text-page .page-inner{padding:28px 34px 24px}.text-page .eyebrow{margin-bottom:14px;flex-shrink:0}.text-page h2{margin-bottom:16px;flex-shrink:0}.text-page .text-block{max-height:none;overflow:visible;white-space:normal;flex-shrink:0}.text-block.article-prose p,.article-prose p{font:inherit;line-height:inherit;margin:0 0 .65em;text-align:justify;text-align-last:auto;white-space:normal}.article-prose p:last-child{margin-bottom:0}.text-page .listen,.text-page .note{flex-shrink:0}.text-page .folio{margin-top:auto}';textStyles.textContent+='.book-slot.christmas-book-slot{grid-template:minmax(0,1fr)/minmax(0,1fr);height:300px;min-height:0;overflow:hidden;background:transparent;border-color:transparent}.christmas-book-slot img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center}.christmas-cover-credits,.christmas-poster-credit{overflow-wrap:anywhere}.christmas-poster-credit{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:6px 12px;border-radius:4px;background:#faf7ef;color:#272925;text-align:center;pointer-events:none}.christmas-poster-credit.with-player{bottom:66px}.page.christmas-review-divider{background:#a04443;color:#fff4e3;--section-rule:#efcc9a}.page.christmas-review-divider .eyebrow{color:inherit}';document.head.append(textStyles);
+function isChristmasMessage(a){return /^mensage(?:m|ns) de natal$/i.test(String(a?.section||'').trim().replace(/\s+/g,' '))}
+function extraEpisodeGroups(items){
+ const groups=[];
+ (items||[]).forEach((article,index)=>{
+  const christmas=isChristmasMessage(article),previous=groups.at(-1);
+  if(!previous||previous.christmas!==christmas)groups.push({christmas,title:christmas?'Mensagens de Natal':'Episódios Extra',divider:christmas?'Mensagens de\nNatal':'Episódios\nExtra',items:[]});
+  groups.at(-1).items.push({article,index});
+ });
+ return groups;
+}
+function articleCredits(a,{cover=false,poster=false,includeTextAuthor=true}={}){
+ const textCredit=[!a.libraryBook&&String(edition?.id||'')>='2026-12'&&isChristmasMessage(a)?'Mensagem de Natal':'Autor do texto',a.textAuthor];
+ const fields=poster||a.libraryBook?[textCredit]:[
+  ...(!cover?[['Título do livro',a.title]]:[]),['Autor',a.author],['Editora',a.publisher],
+  ['Voz do episódio',a.voice],...(!cover?[['Rubrica',a.section]]:[]),
+  ...(includeTextAuthor?[textCredit]:[])
+ ];
+ const lines=fields.filter(([,v])=>String(v??'').trim()).map(([label,value])=>'<div><strong>'+label+':</strong> '+esc(value)+'</div>').join('');
+ const variant=poster?' christmas-poster-credit'+(a.audio?' with-player':''):cover?' christmas-cover-credits':'';
+ return lines?'<div class="article-credits'+variant+'" style="font:11px/1.5 Arial;white-space:normal;margin-top:'+(cover||poster?'0':'12px')+';flex-shrink:0">'+lines+'</div>':'';
+}
 function textPageHeading(article,continuation=false){return '<div class="eyebrow">'+esc(article.section||'LEITURAS')+(continuation?' · CONTINUAÇÃO':'')+'</div>'+(!continuation?'<h2>'+esc(article.title)+'</h2>':'')}
 function splitText(text,article){
 const host=document.createElement('div');host.className='page text-page';host.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden;width:460px';
@@ -77,7 +97,7 @@ function updateEditionColor(edition){
     if(revision===editionColorRevision)editionColorStyle.textContent=RevistaEditionColor.css(theme);
   });
 }
-function sectionDivider(title,sectionKey){page('<div class="eyebrow">PRAZERES INTERROMPIDOS</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div style="width:64px;border-top:1px solid var(--section-rule,#d0af83);margin-bottom:30px"></div><h2 style="font:48px/1.08 Georgia;letter-spacing:-1px;margin:0 0 28px">'+esc(title).replace(/\n/g,'<br>')+'</h2></div>','cover section-divider');pages[pages.length-1].sectionKey=sectionKey}
+function sectionDivider(title,sectionKey){page('<div class="eyebrow">PRAZERES INTERROMPIDOS</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div style="width:64px;border-top:1px solid var(--section-rule,#d0af83);margin-bottom:30px"></div><h2 style="font:48px/1.08 Georgia;letter-spacing:-1px;margin:0 0 28px">'+esc(title).replace(/\n/g,'<br>')+'</h2></div>','cover section-divider'+(sectionKey==='christmasMessages'?' christmas-review-divider':''));pages[pages.length-1].sectionKey=sectionKey}
 function showPublicationPreview(){
  window.RevistaAudio?.pause?.();window.RevistaAudio?.setArticles([]);window.RevistaTheme?.start([],[]);if(pageObserver)pageObserver.disconnect();if(flip){flip.destroy();flip=null}
  document.body.classList.add('publication-preview');$('#contents').disabled=true;$('#bookWrap').classList.remove('first-cover','last-cover');
@@ -130,19 +150,36 @@ const requestedTrailers=Array.isArray(edition.bookTrailers)?edition.bookTrailers
 const tocStart=pages.length;
 const plannedNews=(edition.news||[]).filter(n=>n.image||(n.hasText!==false&&n.text?.trim()));
 const plannedEpisodes=items=>items.map(a=>({kind:'item',title:a.title,subtitle:a.author||a.section||''}));
+const leadWithChristmas=/^\d{4}-(0[1-9]|1[0-2])$/.test(edition.id)&&edition.id>='2026-12';
+const extraGroups=extraEpisodeGroups(edition.extraArticles);
+const christmasItems=leadWithChristmas?extraGroups.filter(g=>g.christmas).flatMap(g=>g.items):[];
+const christmasGroups=christmasItems.length?[{christmas:true,title:'Mensagens de Natal',divider:'Mensagens de\nNatal',items:christmasItems}]:[];
+const remainingItems=leadWithChristmas?extraGroups.filter(g=>!g.christmas).flatMap(g=>g.items):(edition.extraArticles||[]).map((article,index)=>({article,index}));
+const remainingGroups=remainingItems.length?[{christmas:false,title:'Episódios Extra',divider:'Episódios\nExtra',items:remainingItems}]:[];
+const groupIndex=groups=>groups.flatMap(g=>[{kind:'section',title:g.title,subtitle:''},...plannedEpisodes(g.items.map(x=>x.article))]);
 const indexPlan=[...(edition.hasEditorial===true?[{kind:'standalone',title:'Editorial',subtitle:''}]:[]),
+ ...groupIndex(christmasGroups),
  ...(edition.articles.length?[{kind:'section',title:'Episódios do Podcast',subtitle:''},...plannedEpisodes(edition.articles)]:[]),
- ...(edition.extraArticles?.length?[{kind:'section',title:'Episódios Extra',subtitle:''},...plannedEpisodes(edition.extraArticles)]:[]),
+ ...groupIndex(remainingGroups),
  ...(publishedTrailers.length?[{kind:'section',title:window.RevistaTrailers.sectionTitle,subtitle:''},...publishedTrailers.map(t=>({kind:'item',title:t.title||'Book Trailer',subtitle:t.author||''}))]:[]),
  ...(publishedGifs.length?[{kind:'section',title:window.RevistaGIFs.sectionTitle,subtitle:''},...publishedGifs.map(g=>({kind:'item',title:g.title||'Book GIF',subtitle:g.author||''}))]:[]),
  ...(libraryBooks.length?[{kind:'section',title:libraryTitle,subtitle:''},...plannedEpisodes(libraryBooks)]:[]),
  ...(plannedNews.length?[{kind:'section',title:'Novidades do Projeto',subtitle:''},...plannedNews.map(n=>({kind:'item',title:n.title,subtitle:''}))]:[])];
 const tocCount=paginateContents(indexPlan).length;for(let k=0;k<tocCount;k++)page('', 'toc');
-const addEpisode=(a,i)=>{const isExtra=i>=edition.articles.length;starts.push(pages.length);contentsEntries.push({kind:'item',title:a.title,subtitle:a.author||a.section||'',start:pages.length});if(a.imageType==='poster'&&a.cover)page(`<img src="${esc(safeImage(a.cover))}" alt="Cartaz do episódio — ${esc(a.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:center">${a.hasText===false&&a.audio?episodePlayer(a,i,'poster-player')+`<a class="pdf-only poster-audio-link" data-pdf-audio="true" href="${esc(safeURL(a.audio))}" style="position:absolute;inset:0"></a>`:''}`,'poster-page',a);else if(!isExtra||a.cover)page(`<div class="eyebrow">${esc(a.section||'LEITURAS')} · ${String(i+1).padStart(2,'0')}</div><div class="book-slot">${a.cover?`<img src="${esc(safeImage(a.cover))}" alt="Capa original de ${esc(a.title)}">`:'<span>Espaço para<br>a capa original<small>DEMONSTRAÇÃO<br>SEM LIVRO ASSOCIADO</small></span>'}</div><h3 class="meta-title">${esc(a.title)}</h3><div class="metadata">Autor: ${esc(a.author)}<br>Editora: ${esc(a.publisher)}<br>Voz: ${esc(a.voice)}</div>${a.hasText===false&&a.audio?episodePlayer(a,i):''}`, '',a);
-if(isExtra&&!a.cover&&a.hasText===false)page('<div class="eyebrow">EPISÓDIOS EXTRA</div><h2>'+esc(a.title)+'</h2>'+(a.voice?'<p>Voz do episódio: '+esc(a.voice)+'</p>':'')+(a.audio?episodePlayer(a,i):''),'',a);
-const chunks=a.hasText===false?[]:splitText(a.text,a);chunks.forEach((t,k)=>page(`${textPageHeading(a,k>0)}<div class="text-block article-prose">${prose(t)}</div>${k===chunks.length-1?articleCredits(a):""}${k===chunks.length-1&&a.audio?episodePlayer(a,i):(k===chunks.length-1&&!a.audio?`<p class="note">${edition.demo?'Texto demonstrativo · Sem áudio associado.':'Sem ligação áudio disponível.'}</p>`:'')}`,'text-page',a,t));};
+const addEpisode=(a,i)=>{
+ const isExtra=i>=edition.articles.length,christmas=leadWithChristmas&&isExtra&&isChristmasMessage(a);
+ const showsText=a.hasText!==false&&(!christmas||String(a.text||'').trim());
+ const rubric=christmas?'Mensagens de Natal':a.section;
+ const coverCredits=christmas?articleCredits(a,{cover:true,includeTextAuthor:!showsText}):'';
+ starts.push(pages.length);contentsEntries.push({kind:'item',title:a.title,subtitle:a.author||rubric||'',start:pages.length});
+ if(a.imageType==='poster'&&a.cover)page(`<img src="${esc(safeImage(a.cover))}" alt="Cartaz do episódio — ${esc(a.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:center">${christmas&&!showsText?articleCredits(a,{poster:true}):''}${!showsText&&a.audio?episodePlayer(a,i,'poster-player')+`<a class="pdf-only poster-audio-link" data-pdf-audio="true" href="${esc(safeURL(a.audio))}" style="position:absolute;inset:0"></a>`:''}`,'poster-page',a);
+ else if(!isExtra||a.cover)page(`<div class="eyebrow">${esc(rubric||'LEITURAS')} · ${String(i+1).padStart(2,'0')}</div><div class="book-slot${christmas?' christmas-book-slot':''}">${a.cover?`<img src="${esc(safeImage(a.cover))}" alt="Capa original de ${esc(a.title)}">`:'<span>Espaço para<br>a capa original<small>DEMONSTRAÇÃO<br>SEM LIVRO ASSOCIADO</small></span>'}</div><h3 class="meta-title">${esc(a.title)}</h3>${christmas?coverCredits:`<div class="metadata">Autor: ${esc(a.author)}<br>Editora: ${esc(a.publisher)}<br>Voz: ${esc(a.voice)}</div>`}${!showsText&&a.audio?episodePlayer(a,i):''}`, '',a);
+ if(isExtra&&!a.cover&&!showsText)page('<div class="eyebrow">'+esc(christmas?rubric:'EPISÓDIOS EXTRA')+'</div><h2>'+esc(a.title)+'</h2>'+(christmas?coverCredits:a.voice?'<p>Voz do episódio: '+esc(a.voice)+'</p>':'')+(a.audio?episodePlayer(a,i):''),'',a);
+ const chunks=showsText?splitText(a.text,a):[];chunks.forEach((t,k)=>page(`${textPageHeading(a,k>0)}<div class="text-block article-prose">${prose(t)}</div>${k===chunks.length-1?articleCredits(a):""}${k===chunks.length-1&&a.audio?episodePlayer(a,i):(k===chunks.length-1&&!a.audio?`<p class="note">${edition.demo?'Texto demonstrativo · Sem áudio associado.':'Sem ligação áudio disponível.'}</p>`:'')}`,'text-page',a,t));};
+const renderExtraGroups=groups=>{for(const group of groups){contentsEntries.push({kind:'section',title:group.title,subtitle:'',start:pages.length});sectionDivider(group.divider,group.christmas?'christmasMessages':'extraArticles');group.items.forEach(({article,index})=>addEpisode(article,edition.articles.length+index))}};
+renderExtraGroups(christmasGroups);
 if(edition.articles.length){contentsEntries.push({kind:'section',title:'Episódios do Podcast',subtitle:'',start:pages.length});sectionDivider('Episódios\ndo Podcast','articles');edition.articles.forEach(addEpisode)}
-if(edition.extraArticles?.length){contentsEntries.push({kind:'section',title:'Episódios Extra',subtitle:'',start:pages.length});sectionDivider('Episódios\nExtra','extraArticles');edition.extraArticles.forEach((a,i)=>addEpisode(a,edition.articles.length+i))}
+renderExtraGroups(remainingGroups);
 
 if(publishedTrailers.length){trailerStart=pages.length;contentsEntries.push({kind:'section',title:window.RevistaTrailers.sectionTitle,subtitle:'',start:trailerStart});sectionDivider('Book Trailers -\nEpisódios do\nNosso Arquivo','bookTrailers');publishedTrailers.forEach(t=>{
  contentsEntries.push({kind:'item',title:t.title||'Book Trailer',subtitle:t.author||'',start:pages.length});
