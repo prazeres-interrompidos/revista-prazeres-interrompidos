@@ -20,7 +20,7 @@ function extraEpisodeGroups(items){
  });
  return groups;
 }
-function articleCredits(a,{cover=false,poster=false,includeTextAuthor=true}={}){
+function articleCredits(a,{cover=false,poster=false,includeTextAuthor=true,audioNote=''}={}){
  const textCredit=[!a.libraryBook&&String(edition?.id||'')>='2026-12'&&isChristmasMessage(a)?'Mensagem de Natal':'Autor do texto',a.textAuthor];
  const fields=poster||a.libraryBook?[textCredit]:[
   ...(!cover?[['Título do livro',a.title]]:[]),['Autor',a.author],['Editora',a.publisher],
@@ -28,8 +28,9 @@ function articleCredits(a,{cover=false,poster=false,includeTextAuthor=true}={}){
   ...(includeTextAuthor?[textCredit]:[])
  ];
  const lines=fields.filter(([,v])=>String(v??'').trim()).map(([label,value])=>'<div><strong>'+label+':</strong> '+esc(value)+'</div>').join('');
+ const body=lines+audioNote;
  const variant=poster?' christmas-poster-credit'+(a.audio?' with-player':''):cover?' christmas-cover-credits':'';
- return lines?'<div class="article-credits'+variant+'" style="font:11px/1.5 Arial;white-space:normal;margin-top:'+(cover||poster?'0':'12px')+';flex-shrink:0">'+lines+'</div>':'';
+ return body?'<div class="article-credits'+variant+'" style="font:11px/1.5 Arial;white-space:normal;margin-top:'+(cover||poster?'0':'12px')+';flex-shrink:0">'+body+'</div>':'';
 }
 function textPageHeading(article,continuation=false){return '<div class="eyebrow">'+esc(article.section||'LEITURAS')+(continuation?' · CONTINUAÇÃO':'')+'</div>'+(!continuation?'<h2>'+esc(article.title)+'</h2>':'')}
 function splitText(text,article){
@@ -170,12 +171,14 @@ const addEpisode=(a,i)=>{
  const isExtra=i>=edition.articles.length,christmas=leadWithChristmas&&isExtra&&isChristmasMessage(a);
  const showsText=a.hasText!==false&&(!christmas||String(a.text||'').trim());
  const rubric=christmas?'Mensagens de Natal':a.section;
+ const noAudio='<p class="note">Sem ligação áudio disponível</p>';
+ const missingAudio=christmas&&!a.audio?noAudio:'';
  const coverCredits=christmas?articleCredits(a,{cover:true,includeTextAuthor:!showsText}):'';
  starts.push(pages.length);contentsEntries.push({kind:'item',title:a.title,subtitle:a.author||rubric||'',start:pages.length});
- if(a.imageType==='poster'&&a.cover)page(`<img src="${esc(safeImage(a.cover))}" alt="Cartaz do episódio — ${esc(a.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:center">${christmas&&!showsText?articleCredits(a,{poster:true}):''}${!showsText&&a.audio?episodePlayer(a,i,'poster-player')+`<a class="pdf-only poster-audio-link" data-pdf-audio="true" href="${esc(safeURL(a.audio))}" style="position:absolute;inset:0"></a>`:''}`,'poster-page',a);
- else if(!isExtra||a.cover)page(`<div class="eyebrow">${esc(rubric||'LEITURAS')} · ${String(i+1).padStart(2,'0')}</div><div class="book-slot${christmas?' christmas-book-slot':''}">${a.cover?`<img src="${esc(safeImage(a.cover))}" alt="Capa original de ${esc(a.title)}">`:'<span>Espaço para<br>a capa original<small>DEMONSTRAÇÃO<br>SEM LIVRO ASSOCIADO</small></span>'}</div><h3 class="meta-title">${esc(a.title)}</h3>${christmas?coverCredits:`<div class="metadata">Autor: ${esc(a.author)}<br>Editora: ${esc(a.publisher)}<br>Voz: ${esc(a.voice)}</div>`}${!showsText&&a.audio?episodePlayer(a,i):''}`, '',a);
- if(isExtra&&!a.cover&&!showsText)page('<div class="eyebrow">'+esc(christmas?rubric:'EPISÓDIOS EXTRA')+'</div><h2>'+esc(a.title)+'</h2>'+(christmas?coverCredits:a.voice?'<p>Voz do episódio: '+esc(a.voice)+'</p>':'')+(a.audio?episodePlayer(a,i):''),'',a);
- const chunks=showsText?splitText(a.text,a):[];chunks.forEach((t,k)=>page(`${textPageHeading(a,k>0)}<div class="text-block article-prose">${prose(t)}</div>${k===chunks.length-1?articleCredits(a):""}${k===chunks.length-1&&a.audio?episodePlayer(a,i):(k===chunks.length-1&&!a.audio?`<p class="note">${edition.demo?'Texto demonstrativo · Sem áudio associado.':'Sem ligação áudio disponível.'}</p>`:'')}`,'text-page',a,t));};
+ if(a.imageType==='poster'&&a.cover)page(`<img src="${esc(safeImage(a.cover))}" alt="Cartaz do episódio — ${esc(a.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:center">${christmas&&!showsText?articleCredits(a,{poster:true,audioNote:missingAudio}):''}${!showsText&&a.audio?episodePlayer(a,i,'poster-player')+`<a class="pdf-only poster-audio-link" data-pdf-audio="true" href="${esc(safeURL(a.audio))}" style="position:absolute;inset:0"></a>`:''}`,'poster-page',a);
+ else if(!isExtra||a.cover)page(`<div class="eyebrow">${esc(rubric||'LEITURAS')} · ${String(i+1).padStart(2,'0')}</div><div class="book-slot${christmas?' christmas-book-slot':''}">${a.cover?`<img src="${esc(safeImage(a.cover))}" alt="Capa original de ${esc(a.title)}">`:'<span>Espaço para<br>a capa original<small>DEMONSTRAÇÃO<br>SEM LIVRO ASSOCIADO</small></span>'}</div><h3 class="meta-title">${esc(a.title)}</h3>${christmas?coverCredits:`<div class="metadata">Autor: ${esc(a.author)}<br>Editora: ${esc(a.publisher)}<br>Voz: ${esc(a.voice)}</div>`}${!showsText?(a.audio?episodePlayer(a,i):missingAudio):''}`, '',a);
+ if(isExtra&&!a.cover&&!showsText)page('<div class="eyebrow">'+esc(christmas?rubric:'EPISÓDIOS EXTRA')+'</div><h2>'+esc(a.title)+'</h2>'+(christmas?coverCredits:a.voice?'<p>Voz do episódio: '+esc(a.voice)+'</p>':'')+(a.audio?episodePlayer(a,i):missingAudio),'',a);
+ const chunks=showsText?splitText(a.text,a):[];chunks.forEach((t,k)=>page(`${textPageHeading(a,k>0)}<div class="text-block article-prose">${prose(t)}</div>${k===chunks.length-1?articleCredits(a):""}${k===chunks.length-1&&a.audio?episodePlayer(a,i):(k===chunks.length-1&&!a.audio?(missingAudio||`<p class="note">${edition.demo?'Texto demonstrativo · Sem áudio associado.':'Sem ligação áudio disponível.'}</p>`):'')}`,'text-page',a,t));};
 const renderExtraGroups=groups=>{for(const group of groups){contentsEntries.push({kind:'section',title:group.title,subtitle:'',start:pages.length});sectionDivider(group.divider,group.christmas?'christmasMessages':'extraArticles');group.items.forEach(({article,index})=>addEpisode(article,edition.articles.length+index))}};
 renderExtraGroups(christmasGroups);
 if(edition.articles.length){contentsEntries.push({kind:'section',title:'Episódios do Podcast',subtitle:'',start:pages.length});sectionDivider('Episódios\ndo Podcast','articles');edition.articles.forEach(addEpisode)}
