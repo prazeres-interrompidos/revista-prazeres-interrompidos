@@ -103,7 +103,13 @@ function showPublicationPreview(){
  $('#bookWrap').innerHTML='<div id="book"><article class="publication-cover-preview">'+(cover?'<img src="'+esc(cover)+'" alt="Capa da Revista do Podcast — '+esc(edition.month)+'">':'')+'<p class="release-badge">'+(visible?'EM BREVE':'EM PREPARAÇÃO')+'</p><h1>'+esc(edition.month)+'</h1><p>'+(visible?'A capa já está disponível. A leitura completa chega com o lançamento da revista.':'Estamos a preparar uma nova edição da Revista do Podcast.')+'</p><a href="edicoes.html">Ver as edições da revista ↗</a></article></div>';
  $('.demo').textContent=visible?'CAPA DISPONÍVEL · EM BREVE':'EM PREPARAÇÃO';history.replaceState(null,'','#edicao='+encodeURIComponent(edition.id)+'&pagina=1');
 }
-let loadedRevision='',editionLoadBusy=false;
+let loadedRevision='',loadedCatalogueCover='',loadedCatalogueCoverId='',editionLoadBusy=false;
+// Um ficheiro de capa normalizado no catálogo substitui apenas a imagem de rosto.
+// A edição arquivada, as restantes páginas e a determinação das cores ficam intactas.
+function frontCoverSource(current,catalogueCover,catalogueId,draft=false){
+ if(draft||catalogueId!==current.id||!/^https:\/\/prazeres-interrompidos\.github\.io\/revista-prazeres-interrompidos\/covers\/normalizadas\/\d{4}-\d{2}-[a-f0-9]{16}\.webp$/.test(catalogueCover||''))return current.cover;
+ return catalogueCover.includes('/'+current.id+'-')?catalogueCover:current.cover;
+}
 async function openPublishedEdition(id,entries,resetPage=false){
   if(editionLoadBusy)return false;
   editionLoadBusy=true;
@@ -130,6 +136,8 @@ async function openPublishedEdition(id,entries,resetPage=false){
     editions=catalog.map(entry=>entry.id===selected.id?content:entry);
     await window.RevistaFilmCatalog.load();
     await window.RevistaGIFs?.preload(content.bookGifs||[]);
+    loadedCatalogueCover=selected.cover||'';
+    loadedCatalogueCoverId=selected.id;
     loadEdition(selected.id);
     loadedRevision=selected.revision;
     document.body.dataset.loadedEdition=selected.id;
@@ -145,7 +153,8 @@ if(!draftPreview&&!RevistaPublication.isReadable(edition)){showPublicationPrevie
 // Keep the first published edition's original framing.
 const coverFit=edition.id==='2026-10'?'contain':'fill';
 const coverClass=coverFit==='fill'?'full-bleed-cover':'';
-if(edition.cover)page(`<img class="${coverClass}" src="${esc(safeImage(edition.cover))}" alt="Capa da revista — N.º ${esc(edition.number)} · ${esc(edition.month)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${coverFit};object-position:center;background:var(--paper)">`,'uploaded-cover');else page(`<div class="eyebrow"><span>REVISTA DO PODCAST</span><span>N.º ${esc(edition.number)} · ${esc(edition.month)}</span></div><h1 class="masthead">Prazeres<br>Interrompidos</h1><div class="cover-sub">Leituras que ficam.</div><div class="cover-art">${edition.cover?`<img class="cover-image" src="${esc(safeImage(edition.cover))}" alt="Capa da edição">`:'<span>pi</span>'}</div><h2>${esc(edition.headline)}</h2><p>${edition.demo?'Um ensaio de leitura.<br>Textos e capas demonstrativos.':'Uma edição do Projeto Internacional de Promoção<br>da Leitura, dos Livros e dos Escritores.'}</p>`,'cover');
+const frontCover=frontCoverSource(edition,loadedCatalogueCover,loadedCatalogueCoverId,draftPreview);
+if(frontCover)page(`<img class="full-bleed-cover" src="${esc(safeImage(frontCover))}" alt="Capa da revista — N.º ${esc(edition.number)} · ${esc(edition.month)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:var(--paper)">`,'uploaded-cover');else page(`<div class="eyebrow"><span>REVISTA DO PODCAST</span><span>N.º ${esc(edition.number)} · ${esc(edition.month)}</span></div><h1 class="masthead">Prazeres<br>Interrompidos</h1><div class="cover-sub">Leituras que ficam.</div><div class="cover-art">${edition.cover?`<img class="cover-image" src="${esc(safeImage(edition.cover))}" alt="Capa da edição">`:'<span>pi</span>'}</div><h2>${esc(edition.headline)}</h2><p>${edition.demo?'Um ensaio de leitura.<br>Textos e capas demonstrativos.':'Uma edição do Projeto Internacional de Promoção<br>da Leitura, dos Livros e dos Escritores.'}</p>`,'cover');
 const opening=Object.fromEntries(Object.entries(openingDefaults(edition)).map(([k,v])=>[k,k==='openingLabel'&&['ABERTURA · EDITORIAL','ABERTURA · NÚMERO EXPERIMENTAL'].includes(edition[k])?'ABERTURA':edition[k]??v]));const openingPart=(key,tag,cls='')=>opening[key]?`<${tag}${cls?` class="${cls}"`:''}>${esc(opening[key]).replace(/\r\n|\r|\n/g,'<br>')}</${tag}>`:'';
 page(`${openingPart('openingLabel','div','eyebrow')}${openingPart('openingTitle','h2')}${openingPart('openingSubtitle','p','intro')}${RevistaPoetry.hasFormatting(edition.editorial)?'<div class="text-block article-prose">'+RevistaPoetry.render(edition.editorial,'left')+'</div>':'<div class="text-block">'+esc(edition.editorial)+'</div>'}${edition.director?`<p class="note"><strong>Diretor-Geral do Projeto:</strong> ${esc(edition.director)}</p>`:''}${openingPart('openingNote','p','note')}`);
 if(edition.hasEditorial===true)addEditorialPages(edition);

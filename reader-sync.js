@@ -11,7 +11,7 @@ async function checkPublishedEdition(){
     const entries=await RevistaEditions.catalog();
     if(editionLoadBusy||panel.open||$('#reading').open)return;
     const next=entries.find(entry=>entry.id===edition.id);
-    if(next?.revision===loadedRevision){
+    if(next?.revision===loadedRevision&&(next?.cover||'')===loadedCatalogueCover){
       editions=entries.map(entry=>entry.id===edition.id?edition:entry);
       return;
     }
