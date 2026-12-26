@@ -1,0 +1,13 @@
+.episode-video-page .page-inner{padding:36px 29px;display:flex;flex-direction:column;justify-content:center}
+.episode-video-page h2{font:30px/1.1 Georgia;margin:12px 0 7px;letter-spacing:-.4px}
+.episode-video-page .trailer-book-meta{font:12px/1.5 Arial;margin:0 0 24px;color:var(--ink)}
+.episode-video-shell{width:100%;margin:12px auto;max-width:760px;break-inside:avoid}
+.episode-video-stage{width:100%;aspect-ratio:16/9;background:#151515;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 5px 16px #0003}
+.episode-video-stage iframe,.episode-video-poster{display:block;width:100%;height:100%;border:0}
+.episode-video-poster{position:relative;padding:0;cursor:pointer;background:#232323;color:white}
+.episode-video-poster img{width:100%;height:100%;object-fit:contain;opacity:.72}
+.episode-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#0009;width:60px;height:60px;display:grid;place-items:center;font:26px Arial;color:white;padding-left:4px}
+.episode-video-links{text-align:center;font:12px Arial;margin:15px 0}
+.episode-video-links a{color:inherit;text-decoration:underline}
+.episode-video-page .folio{margin-top:auto}
+#readingContent .episode-video-shell{margin:24px auto}
