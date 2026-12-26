@@ -4,26 +4,26 @@
     "2026-10": {
       "url": "partilhas/2026-10.html",
       "image": "partilhas/capas/2026-10.jpg",
-      "imageVersion": "dc927333a8354dac",
-      "coverSource": "covers/323032362d3130.svg?v=a194deac208eba07bcece38a2ee524b2ed86b62b",
+      "imageVersion": "fe61d32b500e8611",
+      "coverSource": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/covers/normalizadas/2026-10-0db6ab90ec87363c.webp",
       "width": 900,
-      "height": 1250
+      "height": 1252
     },
     "2026-11": {
       "url": "partilhas/2026-11.html",
       "image": "partilhas/capas/2026-11.jpg",
-      "imageVersion": "2442eae22f4b7b06",
-      "coverSource": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/reviews/assets/814ee78bf02c349b315baf0c0230416a4dd6e5d205e9dd9db2d12d899721e7d7.webp",
+      "imageVersion": "22eda31a2fbea824",
+      "coverSource": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/covers/normalizadas/2026-11-fd1d54447346e2be.webp",
       "width": 900,
-      "height": 1350
+      "height": 1252
     },
     "2026-12": {
       "url": "partilhas/2026-12.html",
       "image": "partilhas/capas/2026-12.jpg",
-      "imageVersion": "d16a11ca68a24c60",
-      "coverSource": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/reviews/assets/9502fed4615cc5a86e4946bf9237553e00c4af1fdeff0d60e3452db14a69008b.webp",
+      "imageVersion": "e758e1ddb314366e",
+      "coverSource": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/covers/normalizadas/2026-12-41934a05d5cbb49d.webp",
       "width": 900,
-      "height": 1200
+      "height": 1252
     }
   }
 }
