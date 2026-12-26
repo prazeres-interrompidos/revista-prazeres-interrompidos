@@ -7,7 +7,9 @@
 .episode-video-poster{position:relative;padding:0;cursor:pointer;background:#232323;color:white}
 .episode-video-poster img{width:100%;height:100%;object-fit:contain;opacity:.72}
 .episode-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#0009;width:60px;height:60px;display:grid;place-items:center;font:26px Arial;color:white;padding-left:4px}
-.episode-video-links{text-align:center;font:12px Arial;margin:15px 0}
-.episode-video-links a{color:inherit;text-decoration:underline}
 .episode-video-page .folio{margin-top:auto}
 #readingContent .episode-video-shell{margin:24px auto}
+
+.episode-video-inline{flex:none;margin-top:12px;margin-bottom:8px}
+.episode-video-inline .episode-video-shell{max-width:320px;margin:0 auto}
+#readingContent .episode-video-inline .episode-video-shell{max-width:760px;margin:20px auto}

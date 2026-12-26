@@ -49,11 +49,49 @@ function image(value){
  if(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=\s]+$/.test(s))return s;
  try{const u=new URL(s,root.location.href);return s&&['http:','https:'].includes(u.protocol)?u.href:''}catch{return '';}
 }
-function markup(article){
+function playerMarkup(article){
  const v=match(article);if(!v)return '';
  const cover=image(article.bookCover||article.cover),title=esc(article.title);
- return '<div class="eyebrow">EPISÓDIOS DO PODCAST · EDIÇÃO VISUAL</div><h2>'+title+'</h2><p class="trailer-book-meta">'+[article.author,article.publisher].filter(Boolean).map(esc).join(' · ')+'</p><div class="episode-video-shell" data-spotify="'+v.spotifyId+'"><div class="episode-video-stage"><button type="button" class="episode-video-poster" aria-label="Ver vídeo de '+title+'">'+(cover?'<img src="'+esc(cover)+'" alt="">':'')+'<span class="episode-video-play" aria-hidden="true">▶</span></button></div><p class="episode-video-links"><a href="'+url(v.spotifyId)+'" target="_blank" rel="noopener noreferrer" data-pdf-video="true">Ver no Spotify ↗</a></p></div><p class="note">Voz de '+esc(article.voice||'')+'</p>';
+ return '<div class="episode-video-shell" data-spotify="'+v.spotifyId+'"><div class="episode-video-stage"><button type="button" class="episode-video-poster" aria-label="Ver vídeo de '+title+'">'+(cover?'<img src="'+esc(cover)+'" alt="">':'')+'<span class="episode-video-play" aria-hidden="true">▶</span></button></div></div>';
 }
+function markup(article){
+ if(!match(article))return '';
+ return '<div class="eyebrow">EPISÓDIOS DO PODCAST · EDIÇÃO VISUAL</div><h2>'+esc(article.title)+'</h2><p class="trailer-book-meta">'+[article.author,article.publisher].filter(Boolean).map(esc).join(' · ')+'</p>'+playerMarkup(article)+'<p class="note">Voz de '+esc(article.voice||'')+'</p>';
+}
+function inlineMarkup(article){return '<div class="episode-video-inline">'+playerMarkup(article)+'</div>'}
+function fitsInline(page,article){
+ if(!page||page.article!==article||!page.cls?.includes('text-page')||!match(article)||!root.document)return false;
+ const host=root.document.createElement('div');
+ host.className='page '+page.cls;
+ host.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden;width:460px';
+ host.innerHTML='<div class="page-inner">'+page.content+inlineMarkup(article)+'<div class="folio"><span>PRAZERES INTERROMPIDOS</span><span>00</span></div></div>';
+ root.document.body.append(host);
+ try{
+  const inner=host.firstElementChild,video=host.querySelector('.episode-video-inline'),folio=host.querySelector('.folio');
+  if(!video||!folio)return false;
+  const bottom=folio.offsetTop+folio.offsetHeight;
+  const limit=inner.clientHeight-parseFloat(root.getComputedStyle(inner).paddingBottom);
+  // Real layout, not a word-count guess. Leave clearance above the page number.
+  return bottom<=limit+1&&video.offsetTop+video.offsetHeight+6<=folio.offsetTop;
+ }finally{host.remove();}
+}
+function appendInline(page,article){
+ if(!fitsInline(page,article))return false;
+ page.content+=inlineMarkup(article);page.episodeVideoInline=article;return true;
+}
+
+function reflowClosing(chunks,article,makeContent,paginate){
+ if(!chunks.length||!String(chunks.at(-1)||'').trim())return chunks;
+ const last=chunks.at(-1),firstIndex=chunks.length-1;
+ const test=(text,index)=>fitsInline({cls:'text-page',article,content:makeContent(text,index)},article);
+ if(test(last,firstIndex))return chunks;
+ // Reflow only the closing text, never change the article itself. Use the
+ // existing formatting-aware paginator and at most one extra page.
+ const parts=paginate(last,text=>test(text,firstIndex+1),()=>{});
+ if(parts.length!==2||!parts.every(part=>String(part).trim())||!test(parts[1],firstIndex+1))return chunks;
+ return [...chunks.slice(0,-1),...parts];
+}
+
 let active=null;
 function stop(){
  if(!active)return;
@@ -84,5 +122,5 @@ if(root.document){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  document.addEventListener('pi-audio-play',stop);document.addEventListener('play',e=>{if(e.target.matches?.('video'))stop();},true);
 }
-root.RevistaEpisodeVideo={parseIndex,enrich,load,match,sync,supported,markup,stop,keepVisible,preparePDF};
+root.RevistaEpisodeVideo={parseIndex,enrich,load,match,sync,supported,markup,inlineMarkup,appendInline,reflowClosing,stop,keepVisible,preparePDF};
 })(typeof window==='undefined'?globalThis:window);
