@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "engines": [
+    {"from": "2026-12", "name": "v1"}
+  ]
+}

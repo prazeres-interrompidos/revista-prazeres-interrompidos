@@ -154,6 +154,7 @@ async function openPublishedEdition(id,entries,resetPage=false){
       $('#hint').textContent='Não existem edições disponíveis.';
       return false;
     }
+    if(await window.RevistaReaderEngine?.routePublic(selected.id,resetPage))return false;
     if(selected.reader){location.assign(RevistaEditions.readerURL(selected));return false}
     const content=selected.released?await RevistaEditions.readEdition(selected):{
       ...selected,cover:selected.cover?new URL(selected.cover,RevistaEditions.base).href:''
@@ -329,7 +330,7 @@ function immersive(on){document.body.classList.toggle('immersive',on);$('#fullsc
 $('#fullscreen').onclick=async()=>{if(document.fullscreenElement){await document.exitFullscreen();immersive(false);return}if(document.body.classList.contains('immersive')){immersive(false);return}try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();immersive(true)}catch{immersive(true)}};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)immersive(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')immersive(false)});
 document.addEventListener('keydown',e=>{if(!flip||e.target.matches('input,textarea')||panel.open||$('#reading').open)return;if(e.key==='ArrowRight')flip.flipNext();if(e.key==='ArrowLeft')flip.flipPrev()});
-if(new URLSearchParams(location.search).get('preview')==='embedded'&&window.parent!==window){window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='pi-preview-edition')return;const draft=e.data.edition;if(!draft||!Array.isArray(draft.articles))return;draftPreview=true;void window.RevistaFilmCatalog.load().then(()=>window.RevistaGIFs?.preload(draft.bookGifs||[])).then(()=>{editions=[draft];loadEdition(draft.id,e.data.requestId)})});window.parent.postMessage({type:'pi-preview-ready'},location.origin);}else if(draftPreview)void window.RevistaFilmCatalog.load().then(()=>window.RevistaGIFs?.preload(editions[0].bookGifs||[])).then(()=>loadEdition(editions[0].id));else void openPublishedEdition(new URLSearchParams(location.hash.slice(1)).get('edicao'));
+if(window.REVISTA_REVIEW){draftPreview=true;}else if(new URLSearchParams(location.search).get('preview')==='embedded'&&window.parent!==window){window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='pi-preview-edition')return;const draft=e.data.edition;if(!draft||!Array.isArray(draft.articles))return;draftPreview=true;void window.RevistaFilmCatalog.load().then(()=>window.RevistaGIFs?.preload(draft.bookGifs||[])).then(()=>{editions=[draft];loadEdition(draft.id,e.data.requestId)})});window.parent.postMessage({type:'pi-preview-ready'},location.origin);}else if(draftPreview)void window.RevistaFilmCatalog.load().then(()=>window.RevistaGIFs?.preload(editions[0].bookGifs||[])).then(()=>loadEdition(editions[0].id));else void openPublishedEdition(new URLSearchParams(location.hash.slice(1)).get('edicao'));
 
 
 // Partilha da página atual e versão PDF com a mesma paginação do leitor.
@@ -342,7 +343,7 @@ async function pageShareData(){
  return {url:preview.url,title:'Prazeres Interrompidos · N.º '+edition.number,text:edition.month+' · Capa'};
 }
 $('#sharePage').onclick=async()=>{
- if(new URLSearchParams(location.search).has('preview')||new URLSearchParams(location.search).has('rascunho')){openPanel('<h2>Partilhar esta edição</h2><p>Publique a edição antes de partilhar. Esta pré-visualização contém alterações que os leitores ainda não podem ver.</p>');return}
+ if(window.REVISTA_REVIEW||new URLSearchParams(location.search).has('preview')||new URLSearchParams(location.search).has('rascunho')){openPanel('<h2>Partilhar esta edição</h2><p>Publique a edição antes de partilhar. Esta pré-visualização contém alterações que os leitores ainda não podem ver.</p>');return}
  let data;try{data=await pageShareData();}catch{openPanel('<h2>A preparar a partilha</h2><p>A capa está a ser atualizada. Volte a tentar dentro de instantes.</p><button id="retryCoverShare">Tentar novamente</button>');$('#retryCoverShare').onclick=()=>{$('#panel').close();$('#sharePage').click();};return;}
  const u=encodeURIComponent(data.url),message=encodeURIComponent(data.title+' · '+data.text+' '+data.url);
  const networks=[['WhatsApp','https://wa.me/?text='+message],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],['Telegram','https://t.me/share/url?url='+u+'&text='+encodeURIComponent(data.title+' · '+data.text)],['X','https://twitter.com/intent/tweet?url='+u+'&text='+encodeURIComponent(data.title+' · '+data.text)],['LinkedIn','https://www.linkedin.com/sharing/share-offsite/?url='+u],['Email','mailto:?subject='+encodeURIComponent(data.title)+'&body='+message]];
