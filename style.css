@@ -129,3 +129,9 @@ body.touch-reader .reading-tools button{min-height:44px;min-width:44px;padding:8
 .gif-expanded{position:fixed;inset:0;box-sizing:border-box;max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;padding:50px 24px 24px;border:0;background:#171514;color:#fff;overflow:auto}
 .gif-expanded[open]{display:flex;align-items:center;justify-content:center}.gif-expanded::backdrop{background:#171514}.gif-expanded .gif-frame{width:auto;max-width:100%;max-height:100%;padding:14px;border-width:9px}.gif-expanded img{max-width:calc(100vw - 100px);max-height:calc(100dvh - 135px);width:auto;height:auto}
 @media print{.gif-toolbar{display:none}.gif-frame{box-shadow:none}}
+
+.book-slot.christmas-book-slot{grid-template:minmax(0,1fr)/minmax(0,1fr);height:300px;min-height:0;overflow:hidden;background:transparent;border-color:transparent}
+.christmas-book-slot img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center}
+.christmas-cover-credits,.christmas-poster-credit{overflow-wrap:anywhere}
+.christmas-poster-credit{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:6px 12px;border-radius:4px;background:#faf7ef;color:#272925;text-align:center;pointer-events:none}
+.christmas-poster-credit.with-player{bottom:66px}

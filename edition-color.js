@@ -123,6 +123,7 @@ function followsNextPage(edition){
   return !!match&&Number(match[2])*100+months.indexOf(match[1])+1>=202611;
 }
 function sectionSetting(edition,key){
+  if(key==='christmasMessages')return {mode:'custom',color:'#a04443'};
   const saved=sectionDefinitions.some(section=>section.key===key)?edition?.sectionColors?.[key]:null;
   const color=valid(saved?.color)?saved.color:fallback;
   return {mode:eligible(edition)&&saved?.mode==='custom'&&valid(saved.color)?'custom':'auto',color};
@@ -158,10 +159,9 @@ function firstTitleColor(pages,index){
   return '#272925';
 }
 function sections(edition,pages){
-  if(!followsNextPage(edition))return Promise.resolve('');
-  const dividers=[];
+  const nextPageColors=followsNextPage(edition),dividers=[];
   pages.forEach((page,index)=>{
-    if(!isDivider(page))return;
+    if(!isDivider(page)||(!nextPageColors&&page.sectionKey!=='christmasMessages'))return;
     const next=pages[index+1];
     if(!next)return;
     const className='section-next-page-'+index;
