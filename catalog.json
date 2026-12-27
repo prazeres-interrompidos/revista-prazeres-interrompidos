@@ -6,11 +6,11 @@
       "number": "02",
       "month": "dezembro 2026",
       "headline": "Novas leituras.",
-      "released": false,
+      "released": true,
       "coverReleased": true,
       "cover": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/covers/normalizadas/2026-12-abbadba690f37f55.webp",
       "file": "editions/323032362d3132.js",
-      "revision": "befbfec9f1e228a91f2f24fb5ed787091e00aa85"
+      "revision": "b5c731b157eb0113dd9ea57d8832a77ff64e4adb"
     },
     {
       "id": "2026-11",
