@@ -90,7 +90,7 @@ function contentsEntry(entry){const section=entry.kind!=='item',sectionStart=ent
 function libraryCoverMarkup(b,fullPage){
  const id=b.libraryBookId;
  const url=typeof id==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)?'https://prazeres-interrompidos.github.io/biblioteca-universal-prazeres-interrompidos/classicos/livros/'+id+'/':'';
- const style=fullPage?'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center':'display:block;width:100%;height:auto;max-height:none';
+ const style=fullPage?'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center':'display:block;width:100%;height:auto;max-height:none';
  const cover='<img class="library-full-cover" src="'+esc(safeImage(b.cover))+'" alt="Capa: '+esc(b.title)+'" style="'+style+(url?';pointer-events:none':'')+'">';
  const linkStyle=fullPage?'position:absolute;inset:0;display:block;z-index:1':'display:block';
  return url?'<a class="library-cover-link" data-pdf-library="true" style="'+linkStyle+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir '+esc(b.title)+' na Biblioteca Universal">'+cover+'</a>':cover;
