@@ -711,8 +711,8 @@ window.EDITIONS = [
           "version": 7
         },
         "backgroundWithLetters": true,
-        "bookCover": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/reviews/assets/0534dffc8383eb0861058b9a75459a5ed69b4ed6cc16ae2af0946f7e2a3fb39c.jpg",
-        "cover": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/reviews/assets/0534dffc8383eb0861058b9a75459a5ed69b4ed6cc16ae2af0946f7e2a3fb39c.jpg",
+        "bookCover": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/reviews/assets/0ffe84405f591719a23ea4771de916b245f0b3a0c94e3117444a40d9a5f4ba18.jpg",
+        "cover": "https://prazeres-interrompidos.github.io/revista-prazeres-interrompidos/reviews/assets/0ffe84405f591719a23ea4771de916b245f0b3a0c94e3117444a40d9a5f4ba18.jpg",
         "hasText": false,
         "imageType": "cover",
         "publisher": "Edição Digital Prazeres Interrompidos",
