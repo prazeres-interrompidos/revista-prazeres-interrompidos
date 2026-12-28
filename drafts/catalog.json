@@ -4,14 +4,32 @@
     {
       "editionId": "2027-01",
       "file": "drafts/323032372d3031.json",
-      "signature": "b98a22a39cdfab0ffb29ad1ab359864a33727f8928f5e2bb33379fe85ec743b7",
-      "updatedAt": "2026-12-28T16:31:23.127Z",
+      "signature": "18c6ba801c5394dddc1ff353e32dff76ee6e9a0efef8423cd6221ca2fa6a2b46",
+      "updatedAt": "2026-12-28T17:08:33.639Z",
       "assets": [
         "reviews/assets/62ceae3f4288af3a248fd027fe8f2a7786cd3cac43967e08e0d771664dd0ff9b.webp",
         "reviews/assets/dcf13dfeffe1ab8ecb657fb99ea84b33d36b61481d804c178928e0a07323e64b.webp",
-        "reviews/assets/f1fd0ef7ceacc8e183a1fe32fa0c66e191ebd0c478ee2497a9c2c8edbc9dcd4d.webp"
+        "reviews/assets/f1fd0ef7ceacc8e183a1fe32fa0c66e191ebd0c478ee2497a9c2c8edbc9dcd4d.webp",
+        "reviews/assets/37a5744dbb4e95c046e76915b08ebacf7bd341ea69d7ea201e0bb872ccae19b0.jpg",
+        "reviews/assets/99c086c6918e006cb325e140987ea270cf024cf9148dc89877daf5caee8168ab.webp",
+        "reviews/assets/b9d23ebee5f8aa02e9e914d39a9de6f7b60deb56024483487ba23c719c722333.webp",
+        "reviews/assets/23e420902a92f54e8cf6f484367f51beff34ff447e4f33ae5a9fc965a277ae40.jpg",
+        "reviews/assets/7b7a48c08889aec81470dc73a85d66396006328f97f846cc459c0a5243a3be45.webp",
+        "reviews/assets/19f540ebb7bc2de76d4e2443ccf5cc709c28c9e9394d4eca310b4c5cfd3a17bf.jpg",
+        "reviews/assets/0b030ed3e0c7397d6e899e9806bc6a5f01f13d754ff5e00baa02c4d5fbd872e9.webp",
+        "reviews/assets/6eeb84b328c0ea4fc313bd9cbd7b3c472c4e64d8a3f6bf61be2322bdcff506ce.jpg",
+        "reviews/assets/4af26ea3f4a87853aa33f4343b9a5e394c3c3e114550a6c79525daac804afc3d.webp",
+        "reviews/assets/934c6a9e0c45447c5e03c487ac571508dab867017e13c9103a774d4db4557207.jpg",
+        "reviews/assets/f85aa1e7a9823536dc3cfebd1e2cbc8340fec69f29e2a05245271fe98ca8ce15.webp",
+        "reviews/assets/e879fa2e414400c34ea476a31ecdf58e626252e1284ca5dfff631c63db6c65c2.jpg",
+        "reviews/assets/a8f3cec4510560a83181f927051081a3e0cdd9f62a536d13b314022b41267a3b.webp",
+        "reviews/assets/af3e44949acb1279211887c8fc174f87b00d23b1f41e8c12a3838472ddbe0961.jpg",
+        "reviews/assets/c9a007d67cbbba6c6d9496ab5299018780c2d2769ee21cf425303d84559d9357.webp",
+        "reviews/assets/519f60c5eb3833a059ee3edcb15f29c9dba6946c897e19d31d72e977f033e4d2.jpg",
+        "reviews/assets/c8ad278b5fd28bf9995fcec68f1bf205caf7c51cedae258e7d2dd274a41a384b.webp",
+        "reviews/assets/29840a233ecebd572e6b639933ed67ae7fcb95a032b2539ea5f45d542c2dc37b.jpg"
       ],
-      "revision": "b70a1592fa2c28c27da60b5059514cd3f87e83ac"
+      "revision": "12121ae3325ac6e82039f1159c2773125ef63fcb"
     }
   ]
 }
