@@ -1,4 +1,17 @@
 {
   "version": 1,
-  "drafts": []
+  "drafts": [
+    {
+      "editionId": "2027-01",
+      "file": "drafts/323032372d3031.json",
+      "signature": "b98a22a39cdfab0ffb29ad1ab359864a33727f8928f5e2bb33379fe85ec743b7",
+      "updatedAt": "2026-12-28T16:31:23.127Z",
+      "assets": [
+        "reviews/assets/62ceae3f4288af3a248fd027fe8f2a7786cd3cac43967e08e0d771664dd0ff9b.webp",
+        "reviews/assets/dcf13dfeffe1ab8ecb657fb99ea84b33d36b61481d804c178928e0a07323e64b.webp",
+        "reviews/assets/f1fd0ef7ceacc8e183a1fe32fa0c66e191ebd0c478ee2497a9c2c8edbc9dcd4d.webp"
+      ],
+      "revision": "b70a1592fa2c28c27da60b5059514cd3f87e83ac"
+    }
+  ]
 }
